@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://duckthen.github.io; font-src 'self' https://fonts.gstatic.com https://duckthen.github.io; img-src 'self' data: https://duckthen.github.io; connect-src 'self' https://duckthen.github.io; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>今週のあたらしいアヒル｜あひるスタンド（DHGS非公式）</title>
+<meta name="description" content="あひるスタンドに今週加わった、院のみんなの作品">
+<meta property="og:title" content="今週のあたらしいアヒル｜あひるスタンド">
+<meta property="og:description" content="院のみんながつくったツールが、今週もスタンドに加わりました">
+<meta property="og:image" content="https://duckthen.github.io/ahiru-stand/pr/1-stand.jpg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Caprasimo&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+.pool{position:relative;overflow:hidden;background:linear-gradient(#d9c3e0,#f3d9ea 52%,#a9cbe6 52%,#7fb0dc);padding-bottom:26px}
+.pool .top{padding-bottom:0}
+.when{font:clamp(44px,9vw,104px)/1 var(--logo);color:#fffafd;-webkit-text-stroke:.14em #6a568f;paint-order:stroke fill;text-align:center;margin:22px 0 4px;letter-spacing:.01em}
+.pool h1{text-align:center}
+#swim{display:flex;justify-content:center;gap:clamp(4px,2vw,28px);margin:clamp(40px,6vw,76px) auto 0;max-width:1180px;padding-inline:16px}
+#swim a{flex:0 1 210px;display:block;position:relative;border-radius:40%}
+#swim .duck{animation:drift 7s ease-in-out infinite;animation-delay:calc(var(--i)*-1.3s)}
+#swim a::after{content:"";position:absolute;left:4%;right:2%;bottom:-5%;height:16%;border-radius:50%;background:radial-gradient(closest-side,#3f6fae80,#0000);z-index:0}
+.list{max-width:940px;padding-block:44px 20px}
+.new{display:grid;grid-template-columns:300px 1fr;gap:8px 32px;align-items:center;padding:28px 0;border-bottom:1px solid var(--line)}
+.new img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:50% 0;border-radius:14px;border:1px solid var(--line);display:block}
+.new h2{font-size:26px}.new .by{color:var(--soft);font-size:15px;margin-bottom:6px}
+.new .tags{color:var(--soft);font-size:14px;margin:6px 0 12px}
+.slack{max-width:940px;padding-block:28px 72px}.slack h2{font-size:22px;margin-bottom:12px}
+.slack textarea{min-height:330px;padding:16px 18px;line-height:1.7;margin-bottom:12px;resize:vertical}
+#note{text-align:center;margin-top:10px;font-weight:700}
+#swim a:only-child{flex-basis:320px}
+.weeks{justify-content:center;margin-top:20px;position:relative}.weeks a{background:var(--paper)}
+@media(max-width:700px){.new{grid-template-columns:1fr}#swim{flex-wrap:wrap}#swim a{flex-basis:29%}#swim a:only-child{flex-basis:60%}}
+@media(prefers-reduced-motion:reduce){#swim .duck{animation:none}}
+</style>
+</head>
+<body>
+<header class="pool">
+  <div class="in top"><div class="brand"><p><b>DHGS非公式</b>院のみんなのツール見れるよポータル</p></div><nav><a href="./">あひるスタンドへ</a><a href="./#make">自分の作品をのせる</a></nav></div>
+  <p class="when" id="when"></p>
+  <h1 id="head">今週のあたらしいアヒル</h1>
+  <p id="note"></p>
+  <div id="swim"></div>
+  <div class="row weeks" id="weeks"></div>
+</header>
+<main>
+  <div class="in list" id="list"></div>
+  <section class="in slack" id="slack" hidden>
+    <h2>Slackに貼る文</h2>
+    <textarea id="post" aria-label="Slackに貼る文" spellcheck="false"></textarea>
+    <div class="row"><button class="big" type="button" id="copy">文をコピー</button><span id="done" role="status"></span></div>
+  </section>
+</main>
+<script type="module" src="news.js"></script>
+</body>
+</html>
