@@ -147,14 +147,40 @@ python tools/build.py --check
 - 最初に GitHub の Settings → Pages → Source で「GitHub Actions」を選びます
 - 取りこむ前に「Files changed」を開いて、変わったのが提出した人の `cards/` のフォルダだけかを見ます。`.github` `tools` `core.js` などが変わっていたら、わかるまで取りこまないでください
 - `play/` は中身を見てから取りこんでください。「ここで遊ぶ」からは箱の中で動くので、いいねなどの保存データには触れません。ただし、`play/index.html` のURLを直接開くと箱の外で動きます
-- Settings → Branches で `main` を守り、プルリクエストなしでは変えられないようにします。Actions の設定では、はじめての人のチェックに承認が要るようにします
+- `main` は、下の「`main` の守り」の決まりで守ります。Actions の設定では、はじめての人のチェックに承認が要るようにします
 - 自分のGitHubは2段階認証にします。取りこめる人は、信頼できる人だけにします
 - リポジトリの場所を変えたときは `site.json` の `repo` と `home`（公開されたサイトのURL）、`index.html` の上のほうにある `duckthen.github.io` を直します
 
+### `main` の守り
+
+`main` は、公開されているサイトの元です。Settings → Rules → Rulesets の「Protect main」で、次の3つを守っています。管理者も例外ではありません。
+
+| 決まり | GitHubでの名前 | 防げること |
+|---|---|---|
+| プルリクエストを通す | Require a pull request before merging | `main` がいきなり書きかわること |
+| 自動チェックに合格する | Require status checks to pass（`check`） | こわれたカードがのること |
+| 削除と、記録の書きかえを禁止する | Restrict deletions、Block force pushes | `main` や過去の記録が消えること |
+
+ほかの人の承認は、なくても取りこめる設定です（Required approvals は 0）。この設定はフォークには写らないので、自分のスタンドを作った人は、自分で入れてください。
+
 ### 毎週のお知らせ
 
-[お知らせページ](https://duckthen.github.io/ahiru-stand/news.html)は、毎週土曜の19時（日本時間）に、その1週間で増えた作品へ自動で切りかわります。`news.html?slack` を開くと、次のお知らせの下書きと、Slackに貼る文が出ます。
+[お知らせページ](https://duckthen.github.io/ahiru-stand/news.html)は、毎週土曜の19時（日本時間）に、その1週間で増えた作品へ自動で切りかわります。
+
+1. 作品を取りこむと、`tools/build.py` がGitの記録から `main` に入った日時を調べて、`cards.json` に書きます
+2. `core.js` の `issues` が、土曜の19時を区切りにして、作品を週ごとにまとめます。19時ちょうどからの作品は、次の週に入ります
+3. 新しい作品がない週は、前のお知らせがそのまま残ります
+
 `site.json` の `opened` より前からある作品は、お知らせにのりません。
+
+| ボタン | 動き |
+|---|---|
+| Xで共有 | 文とリンクが入った、Xの投稿画面を開きます |
+| Slack用にコピー | お知らせの文をコピーします。Slackに貼って使います |
+| ほかのアプリで共有 | スマホなどで、対応しているときだけ出ます |
+
+どのボタンも、自動では投稿しません。
+管理する人は、`news.html?slack` を開くと、次のお知らせの下書きと、Slackに貼る文を19時より前に見られます。このページはリンクを知っている人ならだれでも開けるので、秘密のものは入れないでください。
 
 ### 画面の言葉を直す
 
