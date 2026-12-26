@@ -1,0 +1,9 @@
+cards.json
+__pycache__/
+_site/
+
+# Œ®‚âİ’è‚ğ‚¤‚Á‚©‚è“ü‚ê‚È‚¢‚½‚ß
+*.pem
+*.ppk
+*.key
+.env*

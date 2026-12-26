@@ -1,0 +1,23 @@
+{
+  "title": "Quack Contour",
+  "by": "DUCKTHEN",
+  "lead": "3Dアバターの体つきを影と断面で見くらべる道具",
+  "text": "OBJのアバターを読みこんで、シルエットや断面図で体の形を観察できます。2体を並べたり重ねたりして、肩、バスト、ウエストなどの位置のちがいも見られます。\n\nPython 3.10以上で動きます。ブラウザだけで動く版は開発中です。",
+  "url": "https://github.com/DUCKTHEN/quack-contour",
+  "moods": [
+    "じっくり調べたい",
+    "なにか作りたい"
+  ],
+  "time": "たっぷり",
+  "tags": [
+    "Windowsで動く",
+    "改造OK"
+  ],
+  "duck": {
+    "body": "#b79af0",
+    "bill": "#ffa666",
+    "eyes": "normal",
+    "pattern": "none",
+    "hat": "glasses"
+  }
+}

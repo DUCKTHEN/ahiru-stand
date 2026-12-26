@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<!-- 読みこんでよい場所の一覧。ここにないサイトとは通信できない。リポジトリの場所を変えたら duckthen.github.io も直す -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://duckthen.github.io; font-src 'self' https://fonts.gstatic.com https://duckthen.github.io; img-src 'self' data: https://duckthen.github.io; media-src 'self'; connect-src 'self' https://api.github.com https://duckthen.github.io; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>あひるスタンド（DHGS非公式）</title>
+<meta name="description" content="DHGS非公式。院のみんながつくったツールを、いまの気分で選べるスタンド">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=M+PLUS+1+Code:wght@400;500&family=Caprasimo&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="wall" id="wall">
+  <canvas id="room" aria-hidden="true"></canvas>
+  <div class="in top">
+    <div class="brand"><p><b>DHGS非公式</b>院のみんなのツール見れるよポータル</p><h1>あひるスタンド</h1></div>
+    <nav><a href="#pool">みんなのアヒル</a><a href="#make">自分の作品をのせる</a></nav>
+  </div>
+  <div class="in counter">
+    <form id="order">
+      <h2>いまの気分に合うツールをさがす</h2>
+      <fieldset><legend>気分</legend><div class="chips" id="oMood"></div></fieldset>
+      <fieldset><legend>つきあう時間</legend><div class="chips" id="oTime"></div></fieldset>
+      <fieldset><legend>アヒルの色</legend><div class="chips dotsrow" id="oColor"></div></fieldset>
+      <fieldset><legend>こだわり（いくつでも）</legend><div class="chips" id="oTag"></div></fieldset>
+      <div class="row"><button class="big" type="submit">さがす</button><button class="big sub" type="button" id="any">おまかせ</button></div>
+    </form>
+    <div class="serve" aria-live="polite">
+      <div class="glass" id="glass">
+        <img class="shot" id="shot" alt="" hidden>
+        <i class="ring"></i>
+        <div class="mirror" id="mirror" aria-hidden="true"></div>
+        <button type="button" class="floaty" id="servedDuck" aria-label="中を見る"></button>
+      </div>
+      <div class="label"><small id="lNo"></small><b id="lName"></b><span id="lLead"></span><span id="lWhy"></span><span id="lScore"></span></div>
+      <div class="row mid"><button type="button" id="see">中を見る</button><button type="button" class="sub" id="again">次のアヒル</button></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="water" id="pool">
+    <div class="in">
+      <div class="head"><h2>みんなのアヒル</h2><button type="button" id="shuffle">シャッフル</button></div>
+      <div class="find">
+        <input id="q" type="search" placeholder="名前や作者でさがす" aria-label="アヒルをさがす">
+        <div class="chips dotsrow" id="fColor" role="group" aria-label="色でさがす"></div>
+        <button type="button" class="sub" id="rainbow">色順にならべる</button>
+        <button type="button" class="sub" id="onlyFav" aria-pressed="false">お気に入りだけ</button>
+      </div>
+      <p id="count" role="status"></p>
+      <div id="ducks"></div>
+      <div class="row mid" id="moreRow" hidden><button type="button" class="big sub" id="more"></button></div>
+    </div>
+  </section>
+
+  <section class="make" id="make">
+    <div class="in">
+      <h2>自分の作品をのせる</h2>
+      <p>GitHubのURLを貼ってアヒルの見た目を選ぶと、作品を紹介するカードができあがります。</p>
+      <div id="eBar" hidden><p><b id="eName"></b><br>自分のアヒルだけを着がえさせてください。管理する人が確かめて取りこむと変わります。</p><button type="button" class="sub" id="eQuit">着がえをやめる</button></div>
+      <div class="lab">
+        <div class="stage"><div id="mDuck"></div><p id="mTip" role="status"></p><div class="row mid"><button type="button" class="sub" id="mix">おまかせ配合</button><button type="button" id="mTry">プールに浮かべてみる</button></div></div>
+        <form id="mk">
+          <label>つくったもののURL<input id="mUrl" type="url" placeholder="https://github.com/なまえ/ツール"></label>
+          <details class="ai" id="mAI">
+            <summary>説明をAIに書いてもらう</summary>
+            <ol>
+              <li>頼む文をコピーして、自分のClaudeに貼ります<br><button type="button" id="aAsk">頼む文をコピー</button></li>
+              <li><label for="aBack">返ってきた答えを、そのままここに貼ります</label><textarea id="aBack" rows="2"></textarea></li>
+            </ol>
+            <p id="aSay" role="status"></p><button type="button" class="sub" id="aUndo" hidden>貼る前にもどす</button>
+          </details>
+          <div class="two"><label>なまえ<input id="mTitle" maxlength="40"></label><label>つくった人<input id="mBy" maxlength="40"></label></div>
+          <label>ひとこと<input id="mLead" maxlength="60" placeholder="何ができるか、どこが面白いか"></label>
+          <label>くわしい説明<textarea id="mText" rows="3" maxlength="2000"></textarea></label>
+          <label>すぐ試せるページ（あれば）<input id="mOpen" type="url" placeholder="https://"></label>
+          <fieldset><legend>体の色</legend><div class="chips dotsrow" id="mBody"></div></fieldset>
+          <fieldset><legend>くちばしの色</legend><div class="chips dotsrow" id="mBill"></div></fieldset>
+          <fieldset><legend>表情</legend><div class="chips" id="mEyes"></div></fieldset>
+          <fieldset><legend>もよう</legend><div class="chips" id="mPattern"></div></fieldset>
+          <fieldset><legend>おめかし</legend><div class="chips" id="mHat"></div></fieldset>
+          <fieldset><legend>季節の着がえ</legend><div class="chips" id="mSeason"></div><p class="s" id="mWhen" role="status"></p></fieldset>
+          <fieldset><legend>こんな気分の人に</legend><div class="chips" id="mMoods"></div></fieldset>
+          <fieldset><legend>つきあう時間</legend><div class="chips" id="mTime"></div></fieldset>
+          <fieldset><legend>こだわり</legend><div class="chips" id="mTags"></div></fieldset>
+        </form>
+      </div>
+      <div class="send">
+        <div>
+          <h3 id="sHead">スタンドに並べる</h3>
+          <ol id="sNew">
+            <li>下のボタンでGitHubを開きます。カードの中身は入力済みです</li>
+            <li>緑の「Commit changes」と「Propose changes」を押します</li>
+            <li>「Create pull request」を押すと提出できます</li>
+          </ol>
+          <ol id="sEdit" hidden>
+            <li>下のボタンを押すと新しい中身がコピーされて、GitHubの編集画面が開きます</li>
+            <li>文字を全部選んで（Ctrl+A、Macは⌘A）、貼りつけます</li>
+            <li>緑の「Commit changes」と「Propose changes」、「Create pull request」の順に押します</li>
+          </ol>
+          <p>この提出が「プルリクエスト」です。取りこまれるとスタンドに並びます。</p>
+          <p class="warn" id="mWarn" role="status"></p>
+          <div class="row"><a class="big" id="mGo" target="_blank" rel="noopener">GitHubで提出する</a><button type="button" class="sub" id="mCopy">中身をコピー</button><button type="button" class="sub" id="mDrill">提出を練習する</button></div>
+        </div>
+        <figure><figcaption id="mPath"></figcaption><pre id="mJson" tabindex="0"></pre></figure>
+      </div>
+      <h3>Gitに慣れたら、もっと自由に</h3>
+      <div class="levels">
+        <article><b>card.json</b><p>色、表情、もよう、おめかし、説明文を変えられます。ブラウザだけでできます。</p><pre>"duck": {
+  "body": "#86cdf0",
+  "eyes": "sleepy"
+}</pre></article>
+        <article><b>style.css</b><p>自分のアヒルだけに効くCSSです。柄も動きも光り方も好きに描けます。WhereWeatherの空もようが見本です。</p><pre>.body {
+  background:
+    linear-gradient(#4fa8ea, #a9e0f7);
+}</pre></article>
+        <article><b>play フォルダ</b><p>Unityのゲームや3D、自作ページを丸ごと入れられます。カードに「ここで遊ぶ」ボタンが出ます。</p><pre>cards/my-tool/
+  card.json
+  play/
+    index.html</pre></article>
+      </div>
+      <div class="own" id="own">
+        <div>
+          <h2>この設計で、自分のUIを作る</h2>
+          <p>アヒルとプールは、DUCKTHENが好きで作っている見た目の一例です。気分でさがす、いいね、提出などのしくみは別のファイルに分けてあるので、自分のGitに写して、まったくちがう見た目のサイトにできます。</p>
+          <p>どんなUIになっても、並ぶのは院のみんなが作った同じ作品です。だれかの作品が増えると、全部のスタンドに届きます。</p>
+          <div class="row"><a class="big" id="oFork" target="_blank" rel="noopener">自分のGitにフォークする</a><button type="button" class="sub" id="oAsk">Claudeに頼む文をコピー</button></div>
+          <p class="go"><a href="spec.html">設計仕様書を読む</a><a href="starter/">見た目のないひな形を見る</a></p>
+        </div>
+        <dl>
+          <div><dt>そのまま使えるもの</dt><dd><code>core.js</code> 計算、保存、提出<br><code>tools/</code> <code>.github/</code> カードのチェックと公開<br><code>starter/</code> ここから始めるひな形</dd></div>
+          <div><dt>自分のデザインに変えるもの</dt><dd><code>index.html</code> <code>style.css</code> <code>app.js</code> 画面<br><code>duck.js</code> <code>duck/</code> アヒル<br><code>scene.js</code> <code>look/</code> 入口の景色</dd></div>
+        </dl>
+      </div>
+      <section class="rank" id="rank" aria-labelledby="rankT">
+        <h2 id="rankT">今週のランキング</h2><span class="tag" id="rankTag" hidden>見本</span>
+        <ol id="rankList"></ol>
+        <p id="rankNote" hidden>並び順は見本です。公開したあと、みんなのいいねで決まるようにします。</p>
+      </section>
+      <div class="break"><img src="look/race.webp" alt="" loading="lazy" width="112" height="63"><button type="button" class="sub" id="race">息抜きにアヒルレースの動画を見る</button><small>1分31秒、音が出ます</small></div>
+    </div>
+  </section>
+</main>
+<footer><div class="in"><p>DHGSの院生や先生が作品を見せあう、非公式のページです。大学が運営する公式サイトではありません。</p><p id="repo"></p><p><a href="nakami-map.html">なかみ地図（しくみの説明）</a></p></div></footer>
+
+<dialog id="card" aria-labelledby="cName">
+  <div class="scroll">
+    <div class="neck" id="cHead"></div>
+    <div class="belly" id="cBelly">
+      <button type="button" class="x" id="cX">閉じる</button>
+      <h2 id="cName"></h2><p id="cBy"></p>
+      <div class="paper"><img id="cCover" alt=""><p class="lead" id="cLead"></p><p id="cText"></p><p class="tags" id="cTags"></p></div>
+      <div class="row" id="cLinks"></div>
+    </div>
+  </div>
+</dialog>
+<dialog id="drill" aria-labelledby="dTitle">
+  <div class="drill">
+    <p class="tagline">練習モード。GitHubには何も送りません</p>
+    <h2 id="dTitle"></h2>
+    <div class="steps" id="dSteps"></div>
+    <div id="dDuck"></div>
+    <p id="dText"></p>
+    <pre id="dCode"></pre>
+    <div class="row mid"><button type="button" id="dNext"></button><button type="button" class="sub" id="dQuit">やめる</button></div>
+  </div>
+</dialog>
+<dialog id="film" aria-label="アヒルレースの動画">
+  <video id="fVideo" controls playsinline preload="none" poster="look/race.webp"></video>
+  <div class="row mid"><button type="button" id="fX">閉じる</button></div>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>

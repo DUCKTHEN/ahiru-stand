@@ -1,0 +1,13 @@
+name: カードをチェック
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 tools/build.py --check
+      - run: python3 tests/test_build.py

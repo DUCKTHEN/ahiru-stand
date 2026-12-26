@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>あひるスタンドのなかみ地図</title>
+<meta name="description" content="あひるスタンドのしくみを1枚で説明するエンジニア向けの地図">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=M+PLUS+1+Code:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light dark;--ink:light-dark(#33254f,#fbeaff);--soft:light-dark(#74497f,#d3b6ea);--hot:light-dark(#b62f70,#ffa6d3);--card:light-dark(#fff,#3a1d58);--edge:light-dark(#e99fc3,#1d0c36);
+--sky1:light-dark(#ebdff4,#22123f);--sky2:light-dark(#f6e2ee,#47205f);--sky3:light-dark(#fbf0f6,#6b2f6d);--pool:light-dark(#cfe0ff,#2b2f78);--pool2:light-dark(#e4ddff,#3a2a72);
+--rim:light-dark(#ee86b4,#b04fa0);--low:light-dark(#c95f97,#6f2b78);--dry:light-dark(#ffe9f2,#3d235c);--dry2:light-dark(#ffd3e5,#4a2b6c);--w1:light-dark(#a9c4ff,#73a5ff);--w2:light-dark(#8f9df0,#5a62dd);--t1:light-dark(#f59cc3,#8a3a86);--t2:light-dark(#fff0f6,#4f2670);--cloud:light-dark(#fff,#8d5bb5);--line:light-dark(#4b2a5e2e,#fbeaff30)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sky3);color:var(--ink);font:500 16px/1.7 "M PLUS Rounded 1c","Rounded Mplus 1c","Yu Gothic UI",sans-serif;overflow-x:clip}
+section,header{padding:clamp(32px,4.5vw,64px) max(5vw,16px);position:relative}
+section>*,header>*{max-width:1160px;margin-inline:auto}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(31px,4.5vw,56px);white-space:nowrap;line-height:1.12;font-weight:900}
+h2{text-wrap:balance;font-size:clamp(23px,3vw,31px);line-height:1.3;font-weight:900}h2+p{margin-top:8px;max-width:44em}b,strong{font-weight:800}
+small,.s{font-size:14px;line-height:1.55;color:var(--soft)}
+header{background:linear-gradient(var(--sky1),var(--sky2) 48%,var(--sky3) 88%);overflow:clip}
+.top{display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:20px}.top p{font-size:clamp(17px,2vw,20px);margin-top:14px}
+.pic{position:relative;height:clamp(230px,30vw,350px)}
+.tiles{position:absolute;left:-9%;right:-9%;bottom:0;height:46%;overflow:hidden;-webkit-mask:radial-gradient(closest-side,#000 62%,#0000);mask:radial-gradient(closest-side,#000 62%,#0000)}
+.tiles::before{content:"";position:absolute;inset:0 -60%;background:conic-gradient(var(--t1) 25%,var(--t2) 0 50%,var(--t1) 0 75%,var(--t2) 0) 50% 100%/64px 64px;transform:perspective(170px) rotateX(52deg);transform-origin:bottom}
+.pic .d{position:absolute;bottom:13%}.pic .y{width:50%;left:27%}.pic .p{width:24%;left:4%;bottom:19%}.pic .l{width:21%;right:3%;bottom:21%}
+.bub{position:absolute;border-radius:50%;aspect-ratio:1;background:radial-gradient(circle at 32% 27%,#fff 0 5%,#fff0 11%),radial-gradient(circle at 68% 74%,#ffffffb0 0 3%,#fff0 7%),radial-gradient(circle,#fff0 52%,#ffffff70 72%),conic-gradient(from 40deg,#ffc2ea70,#c3b5ff80,#a8ecff80,#fff0b580,#ffc2ea70);box-shadow:inset 0 0 0 1.5px #ffffffa0}
+.cl{position:absolute;width:104px;height:28px;border-radius:30px;background:var(--cloud);opacity:.8}.cl::before,.cl::after{content:"";position:absolute;border-radius:50%;background:inherit}.cl::before{width:46px;height:46px;left:20px;top:-20px}.cl::after{width:34px;height:34px;left:54px;top:-11px}
+.map{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px 36px;margin-top:18px;position:relative}
+.map h3{font-size:20px;font-weight:900;line-height:1.35;display:flex;align-items:center;gap:10px}.map h3 .d{width:50px;flex:none}.map h3 span{display:block;font-size:14px;font-weight:500}
+.cell{background:var(--card);border-radius:20px;padding:13px 17px 14px;position:relative;box-shadow:0 4px 0 var(--edge)}
+.cell>b{display:block;line-height:1.4;font-size:17px}.cell i{font-style:normal;font-size:14px;display:block;line-height:1.55;color:var(--soft)}
+.cell em{font-style:normal;font-size:13px;font-weight:700;color:var(--hot);display:block}
+.cell:not(.out)::after{content:"";position:absolute;left:calc(100% + 9px);top:calc(50% - 10px);border:10px solid transparent;border-left:16px solid var(--hot);border-right:0}
+.out{background:linear-gradient(var(--sky1),var(--sky2));box-shadow:0 0 0 3px light-dark(#fff,#fbeaff),0 7px 0 var(--edge);display:flex;flex-direction:column;justify-content:center;gap:7px}
+.r{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:800;flex-wrap:wrap}.r strong{font-size:23px;font-weight:900;white-space:nowrap;line-height:1.2}
+.chip{background:light-dark(#ffffffc0,#ffffff22);border-radius:20px;padding:2px 12px;font-size:14px;font-weight:800}
+.lane{display:block;height:22px;border-radius:12px;background:var(--rim);padding:3px;box-shadow:0 3px 0 var(--low);position:relative}
+.lane i{display:block;height:16px;border-radius:9px;background:repeating-linear-gradient(90deg,var(--dry) 0 13px,var(--dry2) 0 26px)}
+.lane u{position:absolute;left:3px;top:3px;height:16px;border-radius:9px;background:linear-gradient(var(--w1),var(--w2))}.lane .d{position:absolute;bottom:4px;width:36px;margin-left:-28px}
+.duckroom{padding-top:15px}
+.hb{background:light-dark(#ffffffb0,#ffffff1c);border-radius:8px;font-size:13px;position:relative;display:flex;justify-content:space-between;padding:1px 9px;overflow:hidden}.hb u{position:absolute;inset:0 auto 0 0;border-radius:8px;background:light-dark(#fbe08f,#a8863f)}.hb span{position:relative}.hb.b u{background:light-dark(#94c8ff,#3f70b8)}
+.todo{background:light-dark(#fff,#3a1d58);border-radius:12px;padding:7px 12px;box-shadow:0 3px 0 var(--edge);line-height:1.5}.todo small{display:block;color:var(--hot);font-weight:800}
+.note{font-size:14px;margin-top:20px}
+.pond{background:linear-gradient(var(--pool),var(--pool2))}
+.flow{display:grid;grid-template-columns:1.6fr auto .8fr auto 1fr;gap:14px;align-items:center;margin-top:22px}
+.crew{display:grid;gap:9px}.crew div,.box{background:var(--card);border-radius:18px;padding:7px 16px 7px 10px;box-shadow:0 3px 0 light-dark(#9fb2ec,#1b1a52)}.crew div{display:flex;align-items:center;gap:10px;line-height:1.4}.crew .d{width:38px;flex:none}.crew b:last-child{flex:none;color:var(--hot);white-space:nowrap;margin-left:auto}
+.box{text-align:center;padding:20px 14px}.box .d{width:58px;display:block;margin:0 auto 4px}.box b{font-size:19px;display:block}
+.ar{text-align:center;font-size:14px;line-height:1.4}.ar::after{content:"";display:block;margin:4px auto 0;width:0;border:10px solid transparent;border-left:17px solid var(--hot);border-right:0}
+.why{margin-top:20px;max-width:58em}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(26px,4vw,56px)}
+dl{margin:16px 0 0}dl div{border-top:2px dotted var(--line);padding:10px 0}dt{font-weight:800}dd{margin:0;font-size:15px;color:var(--soft);line-height:1.6}
+.code{margin-top:20px;display:grid;gap:4px}
+.code div{display:grid;grid-template-columns:9.5em 1.1fr minmax(0,1.5fr) 4em;gap:14px;align-items:center;min-height:50px}
+.code p{line-height:1.45;font-size:15px}.code .n{font-size:14px;text-align:right;font-weight:800}.code .lane{top:7px}
+.code .m p b{color:var(--hot)}.code .m u{background:linear-gradient(light-dark(#ff9dcb,#ff8fc6),light-dark(#e0538f,#c94790))}
+.if{display:grid;gap:10px;margin-top:18px}.if div{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;background:var(--card);border-radius:18px;padding:11px 18px;box-shadow:0 3px 0 var(--edge)}.if b{font-size:20px;color:var(--hot);white-space:nowrap}
+.end{background:linear-gradient(var(--sky3),var(--sky2));}
+@media(max-width:900px){.flow{grid-template-columns:1fr}.ar::after{border:10px solid transparent;border-top:15px solid var(--hot);border-bottom:0}.box{padding-block:14px}.two{grid-template-columns:1fr}.code div{grid-template-columns:8.5em 1fr minmax(0,1fr) 3.6em}}
+@media(max-width:640px){h1{font-size:clamp(27px,9vw,40px)}.top{grid-template-columns:1fr}.pic{height:210px}.map{grid-template-columns:1fr;gap:0}.map h3{display:none}.cell{border-radius:0;box-shadow:none;padding-block:11px 19px}.cell.in{border-radius:20px 20px 0 0;margin-top:18px}.out{border-radius:0 0 20px 20px;padding-top:22px;box-shadow:0 4px 0 var(--edge)}
+.cell:not(.out)::after{left:calc(50% - 10px);top:calc(100% - 7px);border:10px solid transparent;border-top:13px solid var(--hot);border-bottom:0;z-index:1}
+.code div{grid-template-columns:1fr auto;gap:2px 12px;padding-bottom:16px}.code p:nth-child(2),.code .lane{grid-column:1/-1}.code .n{grid-area:1/2}.code .lane{top:0;margin-top:22px}.pic .bub{translate:0 -34px}.pic .bub:nth-of-type(4){translate:22px -12px}}
+.d{display:block}.pic .d{position:absolute}.crew .d{width:38px}
+.fleet{display:flex;gap:12px;justify-content:center}.fleet .d{width:64px}.sw{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.sw i{width:28px;height:28px;border-radius:50%;box-shadow:0 0 0 3px #fff}
+.chip.go{background:#c93f7c;color:#fff}.pond .if div{box-shadow:0 3px 0 light-dark(#9fb2ec,#1b1a52)}
+.layers{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:22px}.layers figure{margin:0;background:light-dark(#a9bff0,#454a9c);border-radius:20px;padding:24px 14px 12px;text-align:center}.layers .done{background:light-dark(#fbcbe2,#8a3a86)}
+.layers figcaption{margin-top:14px;line-height:1.4}.layers small{display:block;color:inherit;font-family:Consolas,monospace}
+.road{list-style:none;margin-block:24px 0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:32px}.road li{background:var(--card);border-radius:20px;padding:22px 12px 14px;text-align:center;position:relative;box-shadow:0 4px 0 var(--edge)}.road .d{width:84px;margin:0 auto 12px}.road b,.road small{display:block;line-height:1.5}
+.road li+li::before{content:"";position:absolute;left:-24px;top:calc(50% - 10px);border:10px solid transparent;border-left:16px solid var(--hot);border-right:0}
+@media(max-width:900px){.layers{grid-template-columns:repeat(3,1fr)}.road{grid-template-columns:1fr;gap:26px}.road li+li::before{left:calc(50% - 10px);top:-19px;border:10px solid transparent;border-top:13px solid var(--hot);border-bottom:0}}
+@media(max-width:640px){.pic .y{width:38%;left:31%}.pic .bub{translate:0 10px}.layers{grid-template-columns:repeat(2,1fr)}}
+/* アヒルレースに合わせた直し */
+body{font-weight:500}.cl,.bub{display:none}.chip.go{background:#ffcc3d;color:#33254f}.layers small,.code p:first-child{font-family:"M PLUS 1 Code",Consolas,monospace}
+header{background:linear-gradient(light-dark(#fcf0f8d9,#22123fd9),light-dark(#fbe3f0f2,#47205ff2) 34%,var(--sky3) 88%),url(look/pool.webp) 50% 0/max(100%,1100px) auto no-repeat}
+.pond{background:linear-gradient(light-dark(#f4f6fbd9,#22123fe6),light-dark(#f4f6fbd9,#22123fe6)),url(look/tile-blue.webp) 50% 0/448px}.tiles{display:none}
+</style></head><body>
+<header>
+<div class="top"><div><h1>あひるスタンド<br>のなかみ地図</h1><p>やっていることは3つだけです。<b>カードを読む、計算する、<span style="white-space:nowrap">アヒルにして見せる。</span></b><br>5つの機能は、どれもこの順に流れます。</p></div><div class="pic"><div class="tiles"></div><i class="cl" style="left:0;top:9%"></i><i class="cl" style="right:0;top:7%;scale:.7"></i><span class="d p" data-c="ピンク" data-h="ribbon"></span><span class="d l" data-c="みずいろ" data-e="happy"></span><span class="d y" data-c="きいろ"></span><i class="bub" style="width:18%;left:12%;top:17%"></i><i class="bub" style="width:12%;left:68%;top:0"></i><i class="bub" style="width:17%;right:-2%;top:23%"></i></div></div>
+<div class="map">
+<h3><span class="d" data-c="きいろ"></span><div>読む<span>入力。どこから持ってくるか</span></div></h3><h3><span class="d" data-c="ピンク"></span><div>計算する<span>処理。ここが頭脳</span></div></h3><h3><span class="d" data-c="みずいろ"></span><div>画面に出す<span>出力。目に見えるところ</span></div></h3>
+
+<div class="cell in"><b>みんなのカード</b><i>cards フォルダの中に、作品1つにつき1フォルダ</i><em>card.json、画像、style.css、play</em></div>
+<div class="cell"><b>しらべて1つにまとめる</b><i>tools/build.py が書きまちがいを探し、合格したカードだけを cards.json に入れる</i></div>
+<div class="cell out"><div class="fleet"><span class="d" data-c="きいろ"></span><span class="d" data-c="ピンク"></span><span class="d" data-c="むらさき"></span><span class="d" data-c="みどり"></span></div></div>
+
+<div class="cell in"><b>気分でさがす</b><i>気分、つきあう時間、アヒルの色、こだわり</i><em>「さがす」を押したとき</em></div>
+<div class="cell"><b>合った数だけ点を足す</b><i>全部のカードに点をつけて、高い順にならべる。同点ならくじ引き</i></div>
+<div class="cell out"><div class="todo"><small>見つかったアヒル</small>Quack Trace<small>条件にぴったりです</small></div></div>
+
+<div class="cell in"><b>見た目の配合</b><i>card.json の "duck" に書いた色、表情、もよう、おめかし</i><i>＋ あれば style.css</i></div>
+<div class="cell"><b>層を重ねて1羽にする</b><i>duck.js が色をぬり、影とつやを重ねる。文字は体の色に合わせて濃いか白かを選ぶ</i></div>
+<div class="cell out"><div class="fleet"><span class="d" data-c="みずいろ" data-p="stripe" data-h="crown"></span><span class="d" data-c="ピンク" data-p="dots" data-e="joy"></span><span class="d" data-c="しろ" data-p="heart" data-h="chick"></span></div></div>
+
+<div class="cell in"><b>さがす言葉と色</b><i>検索、色、お気に入り、シャッフル、色順</i></div>
+<div class="cell"><b>あてはまるカードを残す</b><i>体の色は、8色のうちいちばん近い色の仲間として数える</i></div>
+<div class="cell out"><div class="sw" id="sw"></div></div>
+
+<div class="cell in"><b>自分の作品をのせる画面</b><i>作品のURL、説明、見た目</i><em>GitHubのURLなら、名前と説明を自動で入れる</em></div>
+<div class="cell"><b>card.json の文章に直す</b><i>足りないところを知らせ、そろったら中身入りのGitHubのリンクを作る</i></div>
+<div class="cell out"><div class="r"><span class="chip">cards/my-tool/card.json</span></div><div class="r"><span class="chip go">GitHubで提出する</span></div></div>
+</div>
+<p class="note">右の列は画面の見本です。</p>
+</header>
+
+<section class="pond"><h2>アヒルは層を重ねてできています</h2><p>下から順に重ねます。style.css で、下に書いたクラスを1つずつ描き変えられます。</p>
+<div class="layers" id="layers"></div>
+<p class="why"><b>なぜ分けるの？</b> 完成した絵を1枚だけ使うと、色ちがいの数だけ画像が要ります。形と影だけを画像にして色はあとからぬるので、どんな色のアヒルも同じ画像で作れます。画像は、アヒルレースのUnityのアヒルを部品ごとに撮ったものです。</p></section>
+
+<section><h2>提出したアヒルがスタンドに並ぶまで</h2><p>人がするのは、提出と取りこみの2つだけです。あいだは GitHub Actions が動きます。</p>
+<ol class="road">
+<li><span class="d" data-c="ピンク"></span><b>つくった人が提出</b><small>プルリクエストを送る</small></li>
+<li><span class="d" data-c="しろ" data-h="glasses"></span><b>自動チェック</b><small>check.yml が build.py --check を動かす</small></li>
+<li><span class="d" data-c="きいろ" data-h="crown"></span><b>管理する人が取りこむ</b><small>中身を見て Merge を押す</small></li>
+<li><span class="d" data-c="むらさき" data-h="headphones"></span><b>自動で公開</b><small>pages.yml が cards.json を作り直して送る</small></li>
+<li><span class="d" data-c="みずいろ" data-e="happy"></span><b>スタンドに並ぶ</b><small>ページを開き直すと見える</small></li></ol>
+<p class="why"><b>cards.json をGitに入れない理由</b> みんなが同じファイルを書きかえると、提出どうしがぶつかります。1人1フォルダにして、まとめたファイルは公開のたびに作り直すので、ぶつかりません。</p></section>
+
+<section class="pond"><div class="two">
+<div><h2>さがす計算は足し算だけ</h2><p>core.js の match という関数です。合ったものに、この点を足します。</p>
+<div class="if"><div><span>気分が合ったら</span><b>＋3</b></div><div><span>つきあう時間が合ったら</span><b>＋2</b></div><div><span>アヒルの色が合ったら</span><b>＋2</b></div><div><span>こだわりが合ったら<br><span class="s">1つにつき。3つ合えば4.5点</span></span><b>＋1.5</b></div></div>
+<p class="why">点の重みを変えると、おすすめの性格が変わります。<b>最初の改造におすすめです。</b></p></div>
+<div><h2>どこに何が保存されるか</h2>
+<dl><div><dt>みんなのカード</dt><dd>GitHubの cards フォルダ。変更した人と日時の記録も残ります</dd></div><div><dt>大元のリポジトリとサイトの場所</dt><dd>site.json</dd></div><div><dt>いいね、お気に入り、つくりかけとおためしのアヒル</dt><dd>見ている人のブラウザの中だけ。ほかの人や別の端末には出ません</dd></div><div><dt>保存しないもの</dt><dd>選んだ気分や条件、検索した言葉</dd></div><div><dt>外と通信するとき</dt><dd>Google Fontsの字体を読むときと、作品をのせる画面でGitHubのURLを入れたとき（公開情報を1回聞く）</dd></div></dl></div>
+</div></section>
+
+<section><h2>どのファイルに何が書いてあるか</h2><p>ライブラリは使っていません。行数はいまのファイルを数えています。ピンクの帯が、最初に読むのにおすすめの部分です。</p>
+<div class="code" id="code"><p>行数を数えています。出ないときは python tools/serve.py で開いてください。</p></div></section>
+
+<section class="end"><h2>まだ弱いところ</h2>
+<div class="two"><dl><div><dt>play の中身は人が見て確かめる</dt><dd>入れたプログラムは、見た人のブラウザでそのまま動きます。自動チェックは中身の安全までは見ません。</dd></div><div><dt>アヒルが何百羽になったときの速さ</dt><dd>全部のアヒルを一度に描いています。300羽はパソコンでなめらかに動きました。スマホではまだ試していません。</dd></div></dl>
+<dl><div><dt>長い説明はリンクに入りきらない</dt><dd>そのときは提出のボタンが空の画面を開くので、中身をコピーして貼ります。</dd></div><div><dt>見た目は人の目で確かめる</dt><dd>カードの書き方と画面の動きは tests で自動で調べられます。かわいいかどうかは調べられません。</dd></div></dl></div></section>
+<script type="module">
+import { duck, COLORS } from './duck.js';
+const $ = i => document.getElementById(i);
+const fill = r => r.querySelectorAll('.d').forEach(n => { const s = n.dataset; n.append(duck({ duck: { body: COLORS[s.c], eyes: s.e, pattern: s.p, hat: s.h } }, { name: false })); });
+fill(document);
+$('sw').innerHTML = Object.values(COLORS).map(c => `<i style="background:${c}"></i>`).join('');
+
+// 層を1枚ずつ見せる
+const sample = { title: 'なまえ', duck: { body: COLORS.ピンク, pattern: 'dots', hat: 'crown' } };
+const L = [['.outline', '白い縁取り', '.outline'], ['.body', '体の色'], ['.pattern', 'もよう'], ['.shade', '影'], ['.light', 'つや'], ['.bill', 'くちばし'], ['.eyes', '目と口'], ['.hat', 'おめかし'], ['.name', 'お腹の文字']];
+for (const [c, t, show = c] of [...L, ['', 'できあがり', '*']]) {
+  const d = duck(sample), f = document.createElement('figure'), s = document.createElement('style');
+  if (c) s.textContent = `:host>*,i,img,.name{visibility:hidden}${show.split(',').map(x => x + ',' + x + ' *').join(',')}{visibility:visible}`;
+  d.firstChild.shadowRoot.append(s); f.innerHTML = `<figcaption><b>${t}</b><small>${c || '全部重ねる'}</small></figcaption>`; f.prepend(d); if (!c) f.className = 'done'; $('layers').append(f);
+}
+
+// 行数と行の場所は、本物のファイルから数える
+const WHAT = { '着がえ': 'いまあるカードを読みこんで、着せ替えて届ける', '息抜き': 'アヒルレースの動画。押した人だけが読みこむ', 'AIに書いてもらう': '頼む文のコピーと、返ってきた答えの流しこみ', '今週のランキング': '上位3羽を小さく出す。いまは見本', 'えらぶボタン': 'えらぶボタンと色の並びを作る', 'いいね': 'いいねのボタン。1つのツールに1回だけ', '気分でさがす': '部屋の光と水を変える、アヒルを出す', 'プール': 'アヒルを並べる、さがす、泳がせる', 'カードの中身': '押したときに開く説明', '自分の作品をのせる': '配合、card.json 作り、GitHubへのリンク', '自分のUIで作る': 'フォークの入口と、Claudeに頼む文', 'おためしと練習': '自分の画面だけに浮かべる、提出の練習', 'はじまり': 'カードを読んで最初の画面を出す' };
+const get = async u => { const r = await fetch(u); if (!r.ok) throw u; return (await r.text()).trimEnd().split(/\r?\n/); };
+try {
+  const [app, dk, css, html, build, sc, co] = await Promise.all(['app.js', 'duck.js', 'style.css', 'index.html', 'tools/build.py', 'scene.js', 'core.js'].map(get));
+  const marks = app.map((l, i) => [l.match(/^\/\* (.+) \*\/$/)?.[1], i]).filter(m => m[0]);
+  const rows = [['core.js', co.length, 'しくみの本体。読む、点をつける、いいね、提出。見た目を変えてもそのまま使える', 1], ['tools/build.py', build.length, 'カードの書きまちがいを探して、まとめる', 1], ['duck.js', dk.length, 'アヒル1羽を組み立てる。色、もよう、おめかしの一覧もここ', 1], ['scene.js', sc.length, '入口の景色。アヒルレースの画の手前で、水面とシャボン玉を動かす', 1], ['app.js の準備', marks[0][1], `部屋の光の色など。1〜${marks[0][1]}行目`],
+    ...marks.map(([n, i], k) => { const e = marks[k + 1]?.[1] ?? app.length; return [n, e - i, `app.js。${WHAT[n] || ''}。${i + 1}〜${e}行目`, n === '気分でさがす']; }),
+    ['index.html', html.length, '画面の骨組みと文章'], ['style.css', css.length, 'スタンドの見た目']];
+  const max = Math.max(...rows.map(r => r[1])), ks = Object.keys(COLORS);
+  $('code').innerHTML = rows.map(([n, c, t, m], i) => { const w = Math.max(9, c / max * 100); return `<div class="${m ? 'm' : ''}"><p><b>${n}</b></p><p class="s">${t}</p><span class="lane"><i></i><u style="width:calc(${w}% - 6px)"></u><span class="d" data-c="${ks[i % 6]}" style="left:max(27px,${w}%)"></span></span><span class="n">${c}行</span></div>`; }).join('');
+  fill($('code'));
+} catch {}
+</script></body></html>

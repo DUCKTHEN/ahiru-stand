@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>あひるスタンドのテスト</title>
+<style>body{font:500 16px/1.7 "M PLUS Rounded 1c","Yu Gothic UI",sans-serif;margin:24px;color:#40304a;background:#fffaf5}li{margin:4px 0}.ok::marker{content:"○ "}.ng{color:#b3123f;font-weight:700}.ng::marker{content:"× "}iframe{width:100%;height:640px;border:2px solid #ecd3df;border-radius:16px;margin-top:16px}</style></head>
+<body><h1>あひるスタンドのテスト</h1><p id="sum" role="status">調べています</p><ol id="out"></ol><iframe id="f" title="テスト中のスタンド"></iframe>
+<script type="module">
+// 本物のページを枠の中で開いて、人の代わりに押してみる
+const f = document.getElementById('f'), wait = ms => new Promise(r => setTimeout(r, ms));
+let w, d, $; let ng = 0, n = 0;
+const until = async (t, what) => { for (let i = 0; i < 80; i++) { if (t()) return; await wait(50); } throw Error(what + ' が4秒待っても起きません'); };
+const eq = (a, b, what = '') => { if (JSON.stringify(a) !== JSON.stringify(b)) throw Error(`${what} ${JSON.stringify(a)} になりました。正しくは ${JSON.stringify(b)}`); };
+const ok = (v, what) => { if (!v) throw Error(what); };
+const open = async (hash = '') => { f.src = `../index.html?t=${Date.now()}${hash}`; await new Promise(r => f.onload = r); w = f.contentWindow; d = w.document; $ = i => d.getElementById(i); await until(() => d.querySelector('.card') && $('mBodyFree'), '最初の表示'); };
+const pick = (box, v) => { const i = [...$(box).querySelectorAll('input')].find(x => x.value === v); ok(i, `${box} に ${v} がありません`); if (!i.checked || i.type === 'checkbox') i.click(); };
+const type = (i, v) => { $(i).value = v; $(i).dispatchEvent(new w.Event('input', { bubbles: true })); };
+const ids = () => [...d.querySelectorAll('#ducks .card')].map(c => c.ariaLabel);
+const test = async (name, run) => { n++; const li = document.createElement('li'); li.textContent = name; document.getElementById('out').append(li); try { await run(); li.className = 'ok'; } catch (e) { ng++; li.className = 'ng'; li.textContent += `: ${e.message}`; } };
+
+const keep = { ...localStorage }; localStorage.clear(); // 自分のお気に入りを守る
+const cards = await (await fetch('../cards.json')).json();
+try {
+  await open();
+  await test('カードの数だけアヒルが出る', () => eq(ids().length, Math.min(cards.length, 12)));
+  await test('きょうのおすすめが出ている', () => ok($('lNo').textContent.includes('おすすめ') && $('lName').textContent, '空です'));
+  await test('気分でさがすと点数がいちばん高いアヒルが出る', async () => {
+    for (const c of cards) {
+      $('order').reset(); pick('oMood', c.moods[0]); pick('oTime', c.time); c.tags.forEach(t => pick('oTag', t)); $('order').requestSubmit(); await wait(550);
+      const pt = x => 3 * x.moods.includes(c.moods[0]) + 2 * (x.time === c.time) + 1.5 * c.tags.filter(t => x.tags.includes(t)).length, max = Math.max(...cards.map(pt));
+      const got = cards.find(x => x.title === $('lName').textContent); ok(pt(got) === max, `${c.title} の条件で ${got.title} が出ました`);
+    }
+  });
+  await test('「次のアヒル」で全部のアヒルに会える', () => { const s = new Set(); for (let i = 0; i < cards.length; i++) { s.add($('lName').textContent); $('again').click(); } eq(s.size, new Set(cards.map(c => c.title)).size); });
+  await test('シャッフルで並びが変わり、数は減らない', () => { const a = ids(); $('shuffle').click(); const b = ids(); ok(a.join() !== b.join(), '並びが同じです'); eq([...a].sort(), [...b].sort()); });
+  await test('さがす、見つからない、もどす', () => { type('q', cards[0].title); ok(ids().some(t => t.startsWith(cards[0].title)), '見つかりません'); type('q', 'ぜったいにない言葉'); eq(ids().length, 0); ok($('count').textContent.includes('いません'), '案内が出ません'); type('q', ''); eq(ids().length, cards.length); });
+  await test('色でさがした数を全部足すと元の数になる', () => { let s = 0; for (const i of $('fColor').querySelectorAll('input')) if (i.value) { i.click(); s += ids().length; } pick('fColor', ''); eq(s, cards.length); });
+  await test('カードを開いて閉じられる', () => { d.querySelector('.card').click(); ok($('card').open && w.location.hash.startsWith('#duck-'), '開きません'); $('cX').click(); ok(!$('card').open, '閉じません'); });
+  await test('お気に入りが残る', async () => { d.querySelector('.card').click(); const t = $('cName').textContent; [...$('cLinks').children].find(b => b.textContent === 'お気に入り').click(); $('cX').click(); await open(); $('onlyFav').click(); eq(ids().length, 1); ok(ids()[0].startsWith(t), 'ちがうアヒルです'); });
+  await test('いいねは1つのツールに1回で、もう一度押すと取り消せる', async () => {
+    const b = () => $('ducks').querySelector(`[data-like="${cards[0].id}"]`), n = () => JSON.parse(localStorage.getItem('like') || '[]').filter(x => x === cards[0].id).length;
+    await open(); b().click(); eq([n(), b().ariaPressed], [1, 'true']); await open('#duck-' + cards[0].id); await until(() => $('card').open, 'カードが開くこと'); eq([n(), b().ariaPressed], [1, 'true'], '開き直すと');
+    $('cLinks').querySelector('.like').click(); eq([n(), b().ariaPressed, $('cLinks').querySelector('.like').ariaPressed], [0, 'false', 'false']); $('cX').click();
+  });
+  await test('リンクから直接カードが開く', async () => { await open('#duck-' + cards[0].id); await until(() => $('card').open, 'カードが開くこと'); eq($('cName').textContent, cards[0].title); $('cX').click(); });
+  await test('足りないうちは提出できず、そろうと中身入りのリンクになる', () => {
+    ok(!$('mGo').hasAttribute('href'), '空なのに提出できます');
+    type('mUrl', 'https://github.com/someone/Test_Tool'); type('mTitle', '"引用" & 記号'); type('mBy', 'てすと'); type('mLead', '<b>ひとこと</b>'); pick('mHat', 'crown'); pick('mBody', '#86cdf0');
+    const u = new URL($('mGo').href), c = JSON.parse(u.searchParams.get('value')); eq(u.searchParams.get('filename'), 'cards/test-tool/card.json'); eq([c.title, c.lead, c.duck.hat, c.duck.body], ['"引用" & 記号', '<b>ひとこと</b>', 'crown', '#86cdf0']);
+  });
+  await test('季節の服は、期間のあいだだけ着て、年もまたげる', async () => {
+    const { dressed } = await import('../duck.js'), on = (m, day, x) => dressed({ hat: 'crown', ...x }, new Date(2026, m - 1, day));
+    eq([on(12, 19, { season: 'sheep' }), on(12, 20, { season: 'sheep' }), on(1, 1, { season: 'auto' }), on(1, 31, { season: 'sheep' }), on(2, 1, { season: 'sheep' }), on(1, 1, {}), on(1, 1, { season: 'none' })], ['crown', 'sheep', 'sheep', 'sheep', 'crown', 'crown', 'crown']);
+    eq([dressed({ hat: 'なぞ' }), dressed()], ['none', 'none']);
+  });
+  await test('長い説明のときは貼りつけの案内に変わる', () => { type('mText', 'あ'.repeat(1500)); ok(!$('mGo').href.includes('value=') && $('mWarn').textContent.includes('コピー'), '案内が出ません'); type('mText', ''); });
+  await test('つくりかけのアヒルが残る', async () => { await open(); eq($('mTitle').value, '"引用" & 記号'); });
+  await test('いまあるアヒルを着がえさせられて、書いていない項目は残り、やめると作りかけに戻る', async () => {
+    const c = cards.find(x => x.duck.hatColor) || cards[0]; await open('#duck-' + c.id); await until(() => $('card').open, 'カードが開くこと');
+    [...$('cLinks').children].find(b => b.textContent.includes('着がえさせる')).click(); ok(!$('card').open && !$('eBar').hidden, '着がえの画面になりません'); eq($('mTitle').value, c.title);
+    pick('mEyes', 'joy'); pick('mSeason', 'sheep'); let j = JSON.parse($('mJson').textContent);
+    eq([j.duck.eyes, j.duck.season, j.duck.hat, j.duck.hatColor, j.id, j.cover, j.style], ['joy', 'sheep', c.duck.hat, c.duck.hatColor, undefined, undefined, undefined]);
+    ok($('mGo').href.endsWith(`/edit/main/cards/${c.id}/card.json`), $('mGo').href); ok($('mWhen').textContent.includes('12/20'), '期間が出ません');
+    pick('mHat', 'crown'); j = JSON.parse($('mJson').textContent); eq([j.duck.hat, j.duck.hatColor], ['crown', undefined]);
+    $('eQuit').click(); eq([$('mTitle').value, $('eBar').hidden, $('mGo').textContent], ['"引用" & 記号', true, 'GitHubで提出する']);
+  });
+  await test('文字に書いたHTMLは動かない', async () => { const { duck } = await import('../duck.js'); const x = duck({ title: '<img src=x onerror=1>', by: '<b>x</b>' }).firstChild.shadowRoot.querySelector('.name'); eq(x.querySelectorAll('img,b').length, 0); });
+  await test('乱暴なCSSでも自分の場所からはみ出さない', async () => { const { duck } = await import('../duck.js'), x = duck({ title: 'x' }), s = document.createElement('style'), p = document.createElement('div'); p.style.width = '200px'; s.textContent = ':host{position:fixed!important;inset:0!important;z-index:9999}'; x.firstChild.shadowRoot.append(s); p.append(x); document.body.append(p); const r = x.firstChild.getBoundingClientRect(); p.remove(); ok(r.width < 210, `幅が ${r.width} になりました`); });
+  await test('どんな体の色でも文字が読める', async () => { const { inkOn, glowOn, contrast } = await import('../duck.js'); let low = 99, at = ''; for (let r = 0; r < 256; r += 15) for (let g = 0; g < 256; g += 15) for (let b = 0; b < 256; b += 15) { const h = '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join(''), c = contrast(inkOn(h), glowOn(h)); if (c < low) [low, at] = [c, h]; } ok(low >= 4.5, `${at} で ${low.toFixed(2)} です`); });
+  await test('画面の文字が背景に対して読める濃さになっている', async () => { const { contrast } = await import('../duck.js'); const cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), rgb = c => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); return [...cv.getImageData(0, 0, 1, 1).data]; }, hx = a => '#' + a.slice(0, 3).map(v => v.toString(16).padStart(2, '0')).join(''); const bad = []; for (const e of d.querySelectorAll('button,a,p,b,small,li,legend,label,h1,h2,h3,figcaption,.chips span,pre')) { if (!e.offsetParent || ![...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) || w.getComputedStyle(e).fontSize === '0px') continue; let p = e; while (p && rgb(w.getComputedStyle(p).backgroundColor)[3] < 255) { if (w.getComputedStyle(p).backgroundImage !== 'none') { p = null; break; } p = p.parentElement; } if (!p) continue; const c = contrast(hx(rgb(w.getComputedStyle(e).color)), hx(rgb(w.getComputedStyle(p).backgroundColor))); if (c < 4.5) bad.push(`${e.textContent.trim().slice(0, 12)} ${c.toFixed(1)}`); } eq(bad, []); });
+  await test('おためしのアヒルを浮かべて片づけられる', async () => { $('mTry').click(); eq(ids().length, cards.length + 1); await open(); eq(ids().length, cards.length + 1, '開き直すと'); d.querySelector('.trial').closest('.card').click(); [...$('cLinks').children].find(b => b.textContent.includes('片づける')).click(); eq(ids().length, cards.length); });
+  await test('提出の練習を最後まで進められ、外には送らない', async () => { const real = w.fetch; let sent = 0; w.fetch = (...a) => { sent++; return real(...a); }; $('mDrill').click(); for (let i = 0; i < 5; i++) { ok($('drill').open, `${i + 1}番目で閉じました`); $('dNext').click(); } ok(!$('drill').open, '閉じません'); eq(ids().length, cards.length + 1); eq(sent, 0); });
+  await test('スマホの幅で横にはみ出さない', async () => { f.style.width = '360px'; await wait(200); const over = d.documentElement.scrollWidth - d.documentElement.clientWidth; f.style.width = ''; ok(over <= 0, `${over}px はみ出しています`); });
+  await test('ひな形だけで、えらぶ、いいね、提出のしくみが動く', async () => {
+    f.src = '../starter/index.html'; await new Promise(r => f.onload = r); const s = f.contentDocument; await until(() => s.querySelectorAll('#cards article').length === cards.length, 'ひな形にカードが出ること');
+    s.querySelector(`#order [value="${cards[0].moods[0]}"]`).click(); s.getElementById('order').requestSubmit(); ok(s.getElementById('result').textContent.includes('3 点中 3 点'), '点が合いません');
+    s.querySelector('#cards button').click(); eq(s.querySelector('#cards button').textContent, 'いいね済み'); s.querySelector('#cards button').click();
+    ok(!s.getElementById('send').hasAttribute('href'), '空なのに提出できます'); for (const [k, v] of [['url', 'https://github.com/a/my-planet'], ['title', 'x'], ['by', 'y'], ['lead', 'z']]) s.querySelector(`#make [name=${k}]`).value = v; s.getElementById('make').oninput();
+    ok(s.getElementById('send').href.includes('my-planet'), '提出リンクがありません'); eq(s.querySelectorAll('[class*=duck]').length, 0, 'アヒルが混ざっています');
+  });
+  await test('しくみのファイルは見た目のファイルを使っていない', async () => { const c = await (await fetch('../core.js')).text(); ok(!/^import |document\./m.test(c), 'core.js が画面にさわっています'); });
+  await test('別のUIのサイトでも、大元と同じ作品が並び、提出先も大元になる', async () => {
+    const core = await import('../core.js'), real = window.fetch, mine = 'https://someone.github.io/my-planet/', home = 'https://duckthen.github.io/ahiru-stand/'; let down = false;
+    window.fetch = async u => { const s = String(u); if (s === home + 'cards.json') { if (down) throw Error('切断'); return new Response(JSON.stringify([...cards, { ...cards[0], id: 'new-tool', play: true }])); } return real('../' + s); };
+    try {
+      const a = await core.load('', mine); eq([a.cards.length, a.from], [cards.length + 1, home]); eq(core.links(a.cards.at(-1), a.from).play, home + 'play.html#new-tool');
+      ok(core.submission({ title: 'my-planet' }, a.site).href.includes('/DUCKTHEN/ahiru-stand/new/'), '提出先がちがいます');
+      down = true; const b = await core.load('', mine); eq([b.cards.length, b.from, b.shared], [cards.length, '', false], 'つながらないとき');
+      eq([core.source(a.site, home), core.source(a.site, 'http://localhost:8080/')], ['', '']);
+    } finally { window.fetch = real; }
+  });
+  await test('ランキングは、票がないときは見本とわかり、票があれば多い順になる', async () => {
+    const { ranking } = await import('../core.js'), v = { [cards[2].id]: 5, [cards[0].id]: 2 };
+    eq([ranking(cards).sample, ranking(cards, v).sample], [true, false]); eq(ranking(cards, v).top.map(c => c.id), [cards[2].id, cards[0].id]);
+    await open(); eq($('rankList').children.length, 3); ok(!$('rankTag').hidden && !$('rankNote').hidden, '見本の印がありません');
+  });
+  await test('AIの答えを貼ると欄が埋まり、変な値は入らず、もどせる', async () => {
+    const { askAI, fromAI } = await import('../core.js'); ok(askAI({ url: 'https://github.com/a/b' }).includes('https://github.com/a/b'), '頼む文にURLがありません');
+    eq(fromAI('すみません、わかりません'), null); eq(fromAI('{“lead”: “やあ”}'), { lead: 'やあ' });
+    await open(); type('mTitle', 'じぶんの名前'); type('mLead', '前のひとこと'); type('mText', ''); type('mUrl', '');
+    type('aBack', 'できました。\n```json\n' + JSON.stringify({ title: 'AIの名前', lead: 'あ'.repeat(80), text: '<img src=x onerror=alert(1)>', moods: ['笑いたい', 'なぞの気分'], time: 'たっぷり', tags: ['改造OK'], url: 'javascript:1' }) + '\n```');
+    eq([$('mTitle').value, $('mLead').value.length, $('mUrl').value, $('mText').value], ['じぶんの名前', 60, '', '<img src=x onerror=alert(1)>']);
+    const j = JSON.parse($('mJson').textContent); eq([j.moods, j.time, j.tags], [['笑いたい'], 'たっぷり', ['改造OK']]);
+    $('aUndo').click(); eq([$('mLead').value, $('mText').value], ['前のひとこと', '']);
+  });
+  await test('40羽いても最初は12羽で、もっと見ると全部に会え、さがすと奥のアヒルも出る', async () => {
+    const many = Array.from({ length: 40 }, (_, i) => ({ ...cards[i % cards.length], id: `many-${i}`, title: `作品${i}号`, cover: '', style: false, play: false }));
+    const html = (await (await fetch('../index.html')).text()).replace(/<meta http-equiv[^>]*>/, '').replace('<head>', `<head><base href="${new URL('../', location.href)}"><script>{ const real = fetch; window.fetch = (u, o) => String(u).endsWith('cards.json') ? Promise.resolve(new Response(${JSON.stringify(JSON.stringify(many)).replace(/</g, '\\u003c')})) : real(u, o); }<\/script>`);
+    localStorage.clear(); f.removeAttribute('src'); f.srcdoc = html; await new Promise(r => f.onload = r); w = f.contentWindow; d = w.document; $ = i => d.getElementById(i); await until(() => ids().length, 'アヒルが出ること');
+    try {
+      eq([ids().length, $('more').textContent], [12, 'もっと見る（あと28羽）']); $('more').click(); eq(ids().length, 24); ok(d.activeElement === d.querySelectorAll('#ducks .card')[12], '続きの先頭に移っていません');
+      $('more').click(); $('more').click(); eq([new Set(ids()).size, $('moreRow').hidden], [40, true]);
+      type('q', '作品39号'); eq([ids().length, $('moreRow').hidden], [1, true]); type('q', ''); eq(ids().length, 12);
+    } finally { f.removeAttribute('srcdoc'); }
+  });
+  await test('息抜きの動画は、押すまで読みこまず、閉じると止まる', async () => {
+    await open(); const v = $('fVideo'); v.muted = true; ok(!v.getAttribute('src'), '押す前に読みこんでいます');
+    $('race').click(); ok($('film').open, '開きません'); await until(() => v.readyState > 1 && !v.paused, '再生が始まること'); ok(Math.abs(v.duration - 90.7) < 1, `長さが ${v.duration} 秒です`);
+    v.currentTime = 60; await until(() => v.currentTime >= 60 && !v.seeking, '途中へ飛べること'); $('fX').click(); await until(() => v.paused, '止まること');
+  });
+  await test('知らないサイトとは通信できない', async () => {
+    await open(); const no = []; d.addEventListener('securitypolicyviolation', e => no.push(e.effectiveDirective));
+    d.body.append(Object.assign(d.createElement('img'), { src: 'https://example.com/x.png' })); await w.fetch('https://example.com/').then(() => { throw Error('つながりました'); }, () => {});
+    const s = d.createElement('script'); s.textContent = 'window.hacked = 1'; d.body.append(s);
+    await until(() => no.length >= 3, '3つとも止まること'); ok(!w.hacked, 'プログラムが動きました');
+  });
+  await test('作品のプログラムは箱の中で動き、変な名前は開かない', async () => {
+    f.src = '../play.html#where-weather'; await new Promise(r => f.onload = r); let b = f.contentDocument.querySelector('iframe'); ok(b && !b.sandbox.contains('allow-same-origin') && !b.contentDocument, '箱に入っていません');
+    f.src = '../play.html?x#../../evil'; await new Promise(r => f.onload = r); ok(!f.contentDocument.querySelector('iframe'), '変な名前を開きました');
+  });
+  await test('設計仕様書が読める', async () => { f.src = '../spec.html'; await new Promise(r => f.onload = r); await until(() => f.contentDocument.querySelectorAll('table').length >= 4, '表が出ること'); });
+  await test('なかみ地図が行数を数えられる', async () => { f.src = '../nakami-map.html'; await new Promise(r => f.onload = r); await until(() => f.contentDocument.querySelectorAll('#code .lane').length > 8, '行数の表'); eq(f.contentDocument.querySelectorAll('.layers figure').length, 10); });
+} catch (e) { ng++; document.getElementById('out').insertAdjacentHTML('beforeend', '<li class="ng"></li>'); document.getElementById('out').lastChild.textContent = '途中で止まりました: ' + e.message; }
+localStorage.clear(); for (const k in keep) localStorage.setItem(k, keep[k]);
+f.src = '../index.html';
+document.getElementById('sum').textContent = ng ? `${n}個のうち${ng}個に問題があります` : `${n}個すべて問題ありません`;
+document.title = (ng ? '× ' : '○ ') + document.title;
+</script></body></html>

@@ -1,0 +1,11 @@
+/* このファイルは WhereWeather のアヒルだけに効く。空と雲の体にする見本 */
+.body {
+  background:
+    radial-gradient(circle at 30% 62%, #fff 0 7%, #fff0 7.5%),
+    radial-gradient(circle at 38% 59%, #fff 0 9%, #fff0 9.5%),
+    radial-gradient(circle at 47% 62%, #fff 0 7%, #fff0 7.5%),
+    radial-gradient(circle at 74% 88%, #fff 0 8%, #fff0 8.5%),
+    radial-gradient(circle at 84% 86%, #fff 0 9%, #fff0 9.5%),
+    linear-gradient(#4fa8ea, #a9e0f7 85%);
+}
+.name { top: 63%; height: 24%; }

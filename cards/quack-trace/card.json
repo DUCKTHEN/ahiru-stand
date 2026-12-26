@@ -1,0 +1,26 @@
+{
+  "title": "Quack Trace",
+  "by": "DUCKTHEN",
+  "lead": "写真や方眼紙をなぞって服のパーツを描ける製図ツール",
+  "text": "画像を下敷きにして、点を置いて線でつなぎ、カーブに曲げて型紙の形を作れます。SVG、DXF、PDFのほか、CLO 3DやBlender向けのPythonも書き出せます。書き出しはまだ実験中です。\n\nタイトル横のイタズラアヒルを押すと、鳴いて作図が全部消えます。JSON保存をこまめにしてください。",
+  "url": "https://github.com/DUCKTHEN/quack-trace",
+  "open": "https://duckthen.github.io/quack-trace/",
+  "moods": [
+    "なにか作りたい",
+    "笑いたい"
+  ],
+  "time": "たっぷり",
+  "tags": [
+    "ブラウザで動く",
+    "インストールなし",
+    "日本語OK"
+  ],
+  "duck": {
+    "body": "#f59cc0",
+    "bill": "#ff9753",
+    "eyes": "wink",
+    "pattern": "none",
+    "hat": "ribbon",
+    "hatColor": "#ffffff"
+  }
+}

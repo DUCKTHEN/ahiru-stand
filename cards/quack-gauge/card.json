@@ -1,0 +1,25 @@
+{
+  "title": "Quack Gauge",
+  "by": "DUCKTHEN",
+  "lead": "CodexとClaudeの残量をプールのアヒルが教えてくれる小窓",
+  "text": "いつも手前に出しておけるWindows用の小さなウィンドウです。残量が減るとアヒルが左へ流れて、20%以下で泣きはじめます。Claudeはアカウントを3つまで分けて出せます。\n\nWindows 11とPython 3.10以上が必要です。GitHubからダウンロードして start.cmd をダブルクリックすると始まります。",
+  "url": "https://github.com/DUCKTHEN/quack-gauge",
+  "moods": [
+    "はかどりたい",
+    "ながめていたい"
+  ],
+  "time": "さくっと",
+  "tags": [
+    "Windowsで動く",
+    "日本語OK",
+    "改造OK"
+  ],
+  "duck": {
+    "body": "#ffcb3e",
+    "bill": "#ff9753",
+    "eyes": "normal",
+    "pattern": "none",
+    "hat": "none",
+    "season": "auto"
+  }
+}

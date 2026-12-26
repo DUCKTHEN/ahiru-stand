@@ -1,0 +1,24 @@
+{
+  "title": "WhereWeather",
+  "by": "DUCKTHEN",
+  "lead": "打ちこんだ場所の天気がすぐわかるレトロな小窓",
+  "text": "場所の名前を入れると、その地点の天気を表示するWindows用の小さなウィジェットです。日本語と英語を切りかえられます。\n\n使うにはOpenWeatherMapのAPIキーを自分で用意してください。",
+  "url": "https://github.com/DUCKTHEN/WhereWeather",
+  "moods": [
+    "ながめていたい",
+    "はかどりたい"
+  ],
+  "time": "さくっと",
+  "tags": [
+    "Windowsで動く",
+    "日本語OK",
+    "改造OK"
+  ],
+  "duck": {
+    "body": "#86cdf0",
+    "bill": "#ff9753",
+    "eyes": "happy",
+    "pattern": "none",
+    "hat": "none"
+  }
+}

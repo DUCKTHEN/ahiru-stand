@@ -1,0 +1,10 @@
+<!DOCTYPE html><meta charset="utf-8"><title>アヒルの見た目の一覧</title>
+<style>body{margin:0;padding:50px 16px;background:#e6c9e6;display:grid;grid-template-columns:repeat(8,1fr);gap:46px 20px}</style>
+<script type="module">
+import { duck, COLORS, EYES, PATTERNS, HATS } from '../duck.js';
+const C = Object.values(COLORS), put = (d, title) => document.body.append(duck({ title, by: 'つくった人', duck: d }));
+Object.entries(EYES).forEach(([k, v], i) => put({ eyes: k, body: C[i % 8] }, v));
+Object.entries(HATS).forEach(([k, v], i) => put({ hat: k, eyes: 'happy', body: C[(i + 1) % 8] }, v));
+Object.entries(PATTERNS).forEach(([k, v], i) => put({ pattern: k, body: C[(i + 1) % 8] }, v));
+Object.entries(PATTERNS).slice(1).forEach(([k, v], i) => put({ pattern: k, hat: Object.keys(HATS)[i + 1], eyes: Object.keys(EYES)[i + 1], body: C[(i * 3 + 5) % 8] }, v));
+</script>

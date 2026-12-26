@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>わたしのスタンド</title>
+<!--
+  見た目のないひな形です。しくみは全部 ../core.js にあります。
+  自分のサイトにするときは、このファイルをリポジトリのいちばん上へ index.html として移し、
+  ROOT を '' に、import を './core.js' に変えてください。くわしくは SPEC.md にあります。
+-->
+<style>
+/* ここから下を、自分の世界観に作りかえる */
+body { font: 16px/1.7 sans-serif; max-width: 720px; margin: auto; padding: 24px 16px; }
+fieldset { margin: 0 0 12px; } label { display: inline-block; margin-right: 14px; } button, input, select { font: inherit; padding: 6px 12px; }
+form input:not([type]), form select { width: 100%; box-sizing: border-box; } pre { overflow: auto; background: #eee; padding: 12px; }
+article { border-top: 1px solid #aaa; padding: 14px 0; } h3 { margin: 0; } article img { display: block; max-width: 100%; max-height: 200px; }
+</style>
+</head>
+<body>
+<h1>わたしのスタンド</h1>
+
+<h2>気分でえらぶ</h2>
+<form id="order"></form>
+<div id="result" aria-live="polite"></div>
+
+<h2>みんなの作品</h2>
+<input id="q" type="search" placeholder="さがす" aria-label="作品をさがす">
+<div id="cards"></div>
+
+<h2>自分の作品をのせる</h2>
+<form id="make">
+  <p><label>URL<input name="url"></label><label>なまえ<input name="title" maxlength="40"></label><label>つくった人<input name="by" maxlength="40"></label><label>ひとこと<input name="lead" maxlength="60"></label></p>
+</form>
+<p id="lack" role="status"></p>
+<p><a id="send" target="_blank" rel="noopener">GitHubで提出する</a></p>
+<pre id="json"></pre>
+
+<script type="module">
+import * as core from '../core.js';
+const ROOT = '../'; // リポジトリのいちばん上への道。このファイルをいちばん上に移したら '' にする
+const $ = i => document.getElementById(i);
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids.filter(Boolean)); return n; };
+const likes = core.marks('like');
+
+// 1つの作品をどう見せるか。ここを変えるだけで、アヒルにも、本棚にも、惑星にもなる
+function show(c) {
+  const to = core.links(c, from), a = (text, href) => href && el('a', { textContent: text, href, target: '_blank', rel: 'noopener' });
+  const like = el('button', { type: 'button', textContent: likes.has(c.id) ? 'いいね済み' : 'いいね' });
+  like.onclick = () => { likes.toggle(c.id); draw(); };
+  return el('article', {}, el('h3', { textContent: c.title }), to.cover && el('img', { src: to.cover, alt: '', loading: 'lazy' }), el('p', { textContent: `${c.lead}（${c.by}）` }), a('遊ぶ', to.play), ' ', a('試す', to.open), ' ', a('見る', to.url), ' ', like);
+}
+
+const { cards, site, from } = await core.load(ROOT); // 院のみんなの作品。どのUIでも同じものが届く
+const draw = () => $('cards').replaceChildren(...core.search(cards, $('q').value).map(show));
+$('q').oninput = draw; draw();
+
+const pick = (name, title, words, type = 'radio') => el('fieldset', {}, el('legend', { textContent: title }), ...words.map(w => el('label', {}, el('input', { type, name, value: w }), w)));
+$('order').append(pick('mood', '気分', core.MOODS), pick('time', 'つきあう時間', core.TIMES), pick('tags', 'こだわり', core.TAGS, 'checkbox'), el('button', { textContent: 'えらぶ' }));
+$('order').onsubmit = e => {
+  e.preventDefault(); const f = new FormData($('order'));
+  const best = core.order(cards, { mood: f.get('mood'), time: f.get('time'), tags: f.getAll('tags') })[0];
+  if (best) $('result').replaceChildren(el('p', { textContent: `${best.max} 点中 ${best.score} 点` }), show(best.c));
+};
+
+$('make').onsubmit = e => e.preventDefault();
+$('make').oninput = () => {
+  const card = { ...Object.fromEntries(new FormData($('make'))), moods: [], time: core.TIMES[0], tags: [] };
+  const lack = core.lacks(card, cards), out = core.submission(card, site);
+  $('lack').textContent = lack.length ? `あと必要なもの: ${lack.join('、')}` : out.fits ? '提出できます' : '長いので、下の中身をコピーして貼ってください';
+  $('json').textContent = out.json;
+  lack.length ? $('send').removeAttribute('href') : $('send').href = out.href;
+};
+$('make').oninput();
+</script>
+</body>
+</html>

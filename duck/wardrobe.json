@@ -1,0 +1,11 @@
+[
+  { "id": "crown", "name": "優勝の王冠", "color": "#ffc845" },
+  { "id": "ribbon", "name": "リボン", "color": "#f9709f" },
+  { "id": "flower", "name": "お花", "color": "#fffaf2" },
+  { "id": "leaf", "name": "ふたば", "color": "#78c86c" },
+  { "id": "cap", "name": "ぼうし", "color": "#5f83ea" },
+  { "id": "chick", "name": "ひなアヒル", "color": "#ffcc3d" },
+  { "id": "headphones", "name": "ヘッドホン", "color": "#ff9cc2", "behind": true },
+  { "id": "glasses", "name": "めがね", "color": "#55406a" },
+  { "id": "sheep", "name": "ひつじ", "from": "12-20", "to": "01-31", "wool": true, "behind": true }
+]
