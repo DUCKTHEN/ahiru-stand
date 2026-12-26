@@ -1,0 +1,212 @@
+/* このファイルは ドコデヒラク のアヒルだけに効く。体を温泉のお湯にする。
+
+   使っている画像（同じフォルダに置く）
+     water.webp            止まっているときの水面。夕方から夜の露天風呂の景色が映りこんでいる
+     ripple-head-l.webp    頭の左から広がる波紋。40コマを横に並べたもの。変化のない所は透明
+     ripple-head-r.webp    頭の右から
+     ripple-body-tl.webp   体の左上（背中）から
+     ripple-body-tr.webp   体の右上（胸）から
+     ripple-body-bl.webp   体の左下から
+     ripple-body-br.webp   体の右下から
+     mask.webp             体の形。波紋の層を体の形に切り抜くのに使う
+     steam.webp            湯気のもよう
+
+   何もしないとき: 12秒でひと回り。1秒目に背中へ、6秒目に頭へ水滴が落ちる。
+   カーソルを乗せたとき: カーソルのある場所（頭は左右2つ、体は4つ）から波が立つ。
+   カーソルが外れても、始まった波紋は最後まで広がる。別の場所の波紋と重なってもよい */
+
+:host {
+  --outline: #f1f3ff;
+  /* 水面が暗い色なので、名前は白い字に濃い縁取りにする */
+  --ink: #fffaf3;
+  --glow: #1b2760;
+}
+
+/* 体: 映りこみのある水面 */
+.body {
+  background: var(--body) url(water.webp) 0 0 / 100% 100% no-repeat;
+}
+.pattern { display: none; }
+
+/* 波紋を重ねる層。体の上に8枚ある。
+   もとの影とつやは水面の絵に入っているので、その2つの層を体の形に切り抜き直して波紋用に使う。
+     .shade と .light そのもの           … 水滴が落ちたときの波紋（背中と頭）
+     .body / .shade / .light の前後の層  … カーソルを乗せたときの波紋（6か所に1枚ずつ） */
+.shade,
+.light {
+  opacity: 1;
+  -webkit-mask: url(mask.webp) 0 0 / 100% 100%;
+  mask: url(mask.webp) 0 0 / 100% 100%;
+}
+/* 波紋の画像は横に40コマ並んでいる。位置 102.5641%（40 ÷ 39）は最後のコマの次で、何も映らない */
+.shade {
+  background: url(ripple-body-tl.webp) 102.5641% 0 / 4000% 100% no-repeat;
+  animation: drop-body 12s infinite;
+}
+.light {
+  background: url(ripple-head-l.webp) 102.5641% 0 / 4000% 100% no-repeat;
+  animation: drop-head 12s infinite;
+}
+/* 40コマを2.6秒で送る */
+@keyframes drop-body {
+  0%, 8% { background-position-x: 102.5641%; animation-timing-function: step-end; }
+  8.01% { background-position-x: 0%; animation-timing-function: steps(40, end); }
+  29.68%, 100% { background-position-x: 102.5641%; animation-timing-function: step-end; }
+}
+@keyframes drop-head {
+  0%, 50% { background-position-x: 102.5641%; animation-timing-function: step-end; }
+  50.01% { background-position-x: 0%; animation-timing-function: steps(40, end); }
+  71.68%, 100% { background-position-x: 102.5641%; animation-timing-function: step-end; }
+}
+
+/* カーソル用の層。ふだんは消してある。出た瞬間に波紋が最初から始まり、
+   カーソルが外れても2.7秒は消えないので、始まった波紋（2.6秒）は最後まで広がる。
+   同じ場所に乗せつづけると、6.2秒ごとにもう一度立つ */
+.body::before,
+.body::after,
+.shade::before,
+.shade::after,
+.light::before,
+.light::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: 102.5641% 0 / 4000% 100% no-repeat;
+  animation: splash 6.2s infinite;
+  display: none;
+  transition: display 2.7s allow-discrete;
+}
+.body::before { background-image: url(ripple-body-tl.webp); }
+.body::after { background-image: url(ripple-body-tr.webp); }
+.shade::before { background-image: url(ripple-body-bl.webp); }
+.shade::after { background-image: url(ripple-body-br.webp); }
+.light::before { background-image: url(ripple-head-l.webp); }
+.light::after { background-image: url(ripple-head-r.webp); }
+@keyframes splash {
+  0% { background-position-x: 0%; animation-timing-function: steps(40, end); }
+  41.94%, 100% { background-position-x: 102.5641%; animation-timing-function: step-end; }
+}
+
+/* カーソルに反応する場所。絵の層はカーソルを素通しにして、6つの当たり判定を置く。
+   当たり判定は、ふちどりの層と顔の層に1つずつ持たせている（1つの層につき1つしか区別できないため）。
+   位置は、ひとまわり大きいふちどりと顔の箱を基準にした割合 */
+i, .halo, .hat, .face, .name { pointer-events: none; }
+.halo::before,
+.halo > i::before,
+.face::before,
+.eyes::before {
+  content: "";
+  position: absolute;
+  pointer-events: auto;
+}
+.halo::before { left: 11.9%; top: 47.7%; width: 38.1%; height: 24.6%; }                /* 体の左上 */
+.halo > i:nth-child(1)::before { left: 50%; top: 50.7%; width: 38.1%; height: 21.6%; }    /* 体の右上 */
+.halo > i:nth-child(2)::before { left: 11.9%; top: 72.3%; width: 38.1%; height: 24.6%; }  /* 体の左下 */
+.halo > i:nth-child(3)::before { left: 50%; top: 72.3%; width: 38.1%; height: 24.6%; }    /* 体の右下 */
+.face::before { left: 38.9%; top: 20%; width: 22%; height: 35.4%; }                    /* 頭の左 */
+.eyes::before { left: 60.9%; top: 20%; width: 22.4%; height: 35.4%; }                  /* 頭の右 */
+
+/* 乗せた場所の層を出す */
+.halo:hover:not(:has(> i:hover)) ~ .body::before,
+.halo:has(> i:nth-child(1):hover) ~ .body::after,
+.halo:has(> i:nth-child(2):hover) ~ .shade::before,
+.halo:has(> i:nth-child(3):hover) ~ .shade::after,
+.light:has(~ .face:hover):not(:has(~ .face .eyes:hover))::before,
+.light:has(~ .face .eyes:hover)::after {
+  display: block;
+}
+
+/* 水滴: 上から落ちてきて、波紋が始まる瞬間に消える */
+:host::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: -24%;
+  width: 3.3%;
+  aspect-ratio: 1 / 1.5;
+  transform: translate(-50%, -92%);
+  border-radius: 50% 50% 50% 50% / 72% 72% 28% 28%;
+  background:
+    radial-gradient(ellipse 22% 16% at 34% 66%, rgba(255, 255, 255, .95) 0 60%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse at 50% 70%, rgba(222, 247, 250, .9) 0 30%, rgba(132, 208, 226, .88) 64%, rgba(52, 138, 190, .95) 100%);
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, .9));
+  opacity: 0;
+  pointer-events: none;
+  animation: drop 12s linear infinite, spot 12s step-end infinite;
+}
+@keyframes drop {
+  0%, 3.3% { top: -24%; opacity: 0; }
+  3.5% { top: -24%; opacity: 1; animation-timing-function: cubic-bezier(.45, 0, 1, .5); }
+  8% { top: 58%; opacity: 1; }
+  8.2%, 45.3% { top: -24%; opacity: 0; }
+  45.5% { top: -24%; opacity: 1; animation-timing-function: cubic-bezier(.45, 0, 1, .5); }
+  50% { top: 21%; opacity: 1; }
+  50.2%, 100% { top: -24%; opacity: 0; }
+}
+/* 落ちる場所の横の位置。1回目は背中、2回目は頭 */
+@keyframes spot {
+  0% { left: 27%; }
+  30% { left: 50%; }
+  100% { left: 50%; }
+}
+
+/* はね返り: 落ちた場所から小さな粒がぴょんと上がって戻る */
+:host::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 58%;
+  width: 1.9%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 34%, #fff 0 22%, #bfe9f2 60%, #5aaecf);
+  opacity: 0;
+  pointer-events: none;
+  animation: bead 12s linear infinite, spot 12s step-end infinite;
+}
+@keyframes bead {
+  0%, 8% { top: 58%; opacity: 0; }
+  8.2% { top: 58%; opacity: 1; animation-timing-function: cubic-bezier(0, .6, .4, 1); }
+  10.6% { top: 47%; opacity: 1; animation-timing-function: cubic-bezier(.6, 0, 1, .6); }
+  13.2% { top: 58%; opacity: 0; }
+  13.3%, 50% { top: 21%; opacity: 0; }
+  50.2% { top: 21%; opacity: 1; animation-timing-function: cubic-bezier(0, .6, .4, 1); }
+  52.6% { top: 11%; opacity: 1; animation-timing-function: cubic-bezier(.6, 0, 1, .6); }
+  55.2%, 100% { top: 21%; opacity: 0; }
+}
+
+/* 湯気: 筋になって立ちのぼる。アヒルの後ろと手前に1枚ずつ */
+.halo::after,
+.face::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  background: url(steam.webp) 0 0 / 62cqw 124cqw, url(steam.webp) 31cqw 40cqw / 96cqw 192cqw;
+  animation: steam 28s linear infinite;
+}
+.halo::after {
+  inset: 0 0 8% 0;
+  opacity: .95;
+  -webkit-mask: radial-gradient(ellipse 50% 54% at 50% 60%, #000 24%, rgba(0, 0, 0, 0) 74%);
+  mask: radial-gradient(ellipse 50% 54% at 50% 60%, #000 24%, rgba(0, 0, 0, 0) 74%);
+}
+.face::after {
+  inset: 12% 4% 4% 4%;
+  opacity: .7;
+  animation-duration: 36s;
+  -webkit-mask: radial-gradient(ellipse 50% 50% at 50% 55%, #000 34%, rgba(0, 0, 0, 0) 76%);
+  mask: radial-gradient(ellipse 50% 50% at 50% 55%, #000 34%, rgba(0, 0, 0, 0) 76%);
+}
+/* もようの高さの整数倍だけ動かすと、つなぎ目なしでくり返せる */
+@keyframes steam {
+  to { background-position: 62cqw -248cqw, 31cqw -152cqw; }
+}
+
+/* 動きを減らす設定の人には、止まった水面と湯気だけを見せる */
+@media (prefers-reduced-motion: reduce) {
+  .shade, .light { animation: none; }
+  .body::before, .body::after, .shade::before, .shade::after, .light::before, .light::after,
+  :host::before, :host::after { display: none !important; }
+  .halo::after, .face::after { animation: none; }
+}
