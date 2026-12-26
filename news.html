@@ -9,6 +9,7 @@
 <meta property="og:title" content="今週のあたらしいアヒル｜あひるスタンド">
 <meta property="og:description" content="院のみんながつくったツールが、今週もスタンドに加わりました">
 <meta property="og:image" content="https://duckthen.github.io/ahiru-stand/pr/1-stand.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Caprasimo&display=swap">
 <link rel="stylesheet" href="style.css">
 <style>
@@ -29,7 +30,8 @@
 .slack textarea{min-height:330px;padding:16px 18px;line-height:1.7;margin-bottom:12px;resize:vertical}
 #note{text-align:center;margin-top:10px;font-weight:700}
 #swim a:only-child{flex-basis:320px}
-.weeks{justify-content:center;margin-top:20px;position:relative}.weeks a{background:var(--paper)}
+.weeks{justify-content:center;margin-top:20px;position:relative}.weeks a,.weeks button{background:var(--paper)}.weeks a:hover,.weeks button:hover{background:var(--duck)}
+#share{margin-top:34px}#done{position:relative;text-align:center;font-weight:700;margin-top:10px}#done:empty{display:none}#done a{color:inherit}
 @media(max-width:700px){.new{grid-template-columns:1fr}#swim{flex-wrap:wrap}#swim a{flex-basis:29%}#swim a:only-child{flex-basis:60%}}
 @media(prefers-reduced-motion:reduce){#swim .duck{animation:none}}
 </style>
@@ -41,6 +43,8 @@
   <h1 id="head">今週のあたらしいアヒル</h1>
   <p id="note"></p>
   <div id="swim"></div>
+  <div class="row weeks" id="share" hidden><a id="toX" target="_blank" rel="noopener">Xで共有</a><button type="button" id="toSlack">Slack用にコピー</button><button type="button" id="toApp" hidden>ほかのアプリで共有</button></div>
+  <p id="done" role="status"></p>
   <div class="row weeks" id="weeks"></div>
 </header>
 <main>
@@ -48,7 +52,6 @@
   <section class="in slack" id="slack" hidden>
     <h2>Slackに貼る文</h2>
     <textarea id="post" aria-label="Slackに貼る文" spellcheck="false"></textarea>
-    <div class="row"><button class="big" type="button" id="copy">文をコピー</button><span id="done" role="status"></span></div>
   </section>
 </main>
 <script type="module" src="news.js"></script>
