@@ -209,12 +209,13 @@ python tools/build.py --check
 
 ## ライセンス
 
-**English**: The code and documentation are under the [MIT License](LICENSE). Works in `cards/` belong to the people who made them. Images and videos are not covered by the MIT License.
+**English**: The code and documentation are under the [MIT License](LICENSE). Works in `cards/` belong to the people who made them. Images and videos are not covered by the MIT License, but you may use and change the duck images in `duck/` as part of a modified version of this site.
 
 | もの | 使ってよい範囲 |
 |---|---|
 | プログラムと説明文 | [MITライセンス](LICENSE)。著作権の表示とライセンスの文を残せば、自由に使えて、改造もできます |
 | `cards/` の作品、文、画像 | 作った人のものです。使いたいときは、作った人の決まりを見るか、本人に聞いてください |
-| アヒルの絵などの画像と動画 | MITライセンスには入りません |
+| アヒルの絵（`duck/` の画像） | あひるスタンドを改造したサイトの中でなら、使うことも、描きかえることもできます。グッズや別の作品など、ほかの使い方は許可していません |
+| そのほかの画像と動画 | MITライセンスには入りません |
 
 院生や先生が使う非公式のページです。大学が運営する公式サイトではありません。

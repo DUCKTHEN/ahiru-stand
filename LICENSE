@@ -5,9 +5,16 @@ ahiru-stand. It does not cover:
     person who made it; ask them, or follow the terms they give)
   - image and video files, wherever they are in this repository
 
+Duck images: you may use and change the images in duck/ as part of a modified
+version of ahiru-stand, and publish them with it. Other uses are not permitted
+by this file.
+
 対象: 下のMITライセンスは、あひるスタンドのプログラムと説明文に適用します。
 cards/ の中身(作品、文、画像)は作った人のもので、対象に入りません。
 画像と動画のファイルも、対象に入りません。
+アヒルの絵(duck/ の画像)は、あひるスタンドを改造したサイトの中でなら、
+使うことも、描きかえることも、そのサイトと一緒に公開することもできます。
+ほかの使い方は、このファイルでは許可していません。
 
 ----------------------------------------------------------------------
 
