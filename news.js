@@ -29,10 +29,29 @@ $('list').append(...news.map(c => {
 const other = (x, text) => x && el('a', { href: `?day=${x.day}${admin ? '&slack' : ''}`, textContent: text });
 $('weeks').append(...[other(all[near + 1], '前のお知らせ'), near > 0 && other(all[near - 1], '次のお知らせ')].filter(Boolean));
 
-if (admin && news.length) {
-  $('slack').hidden = false;
-  $('post').value = `🦆 あひるスタンドに、新しいアヒルが${news.length}羽やってきました（${md(day)}）\n\n`
-    + news.map(c => `● ${c.title}（${c.by}）\n${c.lead}`).join('\n\n')
-    + `\n\n画面の写真とくわしい説明はこちら\n${site.home}news.html?day=${day}\n\n自分の作品も、ブラウザだけでのせられます\n${site.home}#make\n\n院生や先生が使う、非公式のページです`;
-  $('copy').onclick = async () => { try { await navigator.clipboard.writeText($('post').value); $('done').textContent = 'コピーしました'; } catch { $('post').select(); $('done').textContent = '選んだ文を Ctrl+C でコピーしてください'; } };
+// 共有する文。Xは半角280文字ぶん(日本語は1文字が2つぶん、リンクは23)までなので、入るところまで作品を並べる
+const url = `${site.home}news.html?day=${day}`, hello = `🦆 あひるスタンドに、新しいアヒルが${news.length}羽やってきました`;
+const size = t => [...t].reduce((n, c) => n + (c.codePointAt(0) < 0x1100 ? 1 : 2), 0);
+function forX() {
+  let text = `${hello}\n`;
+  for (const [i, c] of news.entries()) {
+    const line = `\n● ${c.title}（${c.by}）`, rest = news.length - i;
+    if (size(text + line) > 235) return `${text}\nほか${rest}羽`;
+    text += line;
+  }
+  return news.length === 1 && size(`${text}\n${news[0].lead}`) <= 250 ? `${text}\n${news[0].lead}` : text;
+}
+const forSlack = () => `${hello}（${md(day)}）\n\n${news.map(c => `● ${c.title}（${c.by}）\n${c.lead}`).join('\n\n')}\n\n画面の写真とくわしい説明はこちら\n${url}\n\n自分の作品も、ブラウザだけでのせられます\n${site.home}#make\n\n院生や先生が使う、非公式のページです`;
+
+if (news.length) {
+  $('share').hidden = false;
+  $('toX').href = `https://x.com/intent/post?${new URLSearchParams({ text: forX() + '\n', url })}`;
+  $('post').value = forSlack(); $('slack').hidden = !admin;
+  $('toSlack').onclick = async () => { // Slackには外から文を渡すリンクがないので、コピーして貼ってもらう
+    try { await navigator.clipboard.writeText($('post').value); $('done').replaceChildren('コピーしました。Slackに貼ってください ', el('a', { href: 'https://app.slack.com/client', target: '_blank', rel: 'noopener', textContent: 'Slackを開く' })); }
+    catch { $('slack').hidden = false; $('post').select(); $('done').textContent = '下の文を選びました。Ctrl+C でコピーしてください'; }
+  };
+  if (navigator.share && matchMedia('(pointer:coarse)').matches) { // スマホでは、入っているアプリから選べる
+    $('toApp').hidden = false; $('toApp').onclick = () => navigator.share({ title: document.title, text: forX(), url }).catch(() => {});
+  }
 }
