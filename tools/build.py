@@ -3,7 +3,7 @@
   python tools/build.py --check  しらべるだけ(プルリクエスト用)
   python tools/build.py --site _site  合格したカードのファイルだけを _site/cards に写す(公開用)
 """
-import json, re, shutil, sys
+import json, os, re, shutil, subprocess, sys
 from datetime import date
 from pathlib import Path
 
@@ -30,6 +30,15 @@ def no_number(x):
 def risky_css(css):
     t = re.sub(r'\s+', '', css).lower()  # 空白やタブをはさんだ書き方でもすり抜けないようにする
     return '\\' in t or re.search(r'@import|https?:|(?<!\*)//(?!\*)', t)
+
+
+def added(folder):  # スタンドに並んだ日時(日本時間)。お知らせページで週ごとに分けるのに使う
+    try:
+        out = subprocess.run(['git', 'log', '-m', '--first-parent', '--diff-filter=A', '--date=iso-strict-local', '--format=%cd', '--', f'cards/{folder.name}/card.json'],
+                             cwd=ROOT, capture_output=True, text=True, env={**os.environ, 'TZ': 'JST-9'}).stdout.split()
+        return out[0] if out else ''
+    except OSError:
+        return ''  # Git がなくても、スタンドはふつうに動く
 
 
 def check(folder):
@@ -133,6 +142,7 @@ def build(write=True, site=None):
             print('   -', b)
         ng += bool(bad)
         if card and not bad:
+            card['added'] = added(folder) if write else ''
             cards.append(card)
             if site:
                 shutil.copytree(folder, Path(site) / 'cards' / folder.name)

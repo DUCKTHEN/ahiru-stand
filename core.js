@@ -46,6 +46,19 @@ export function ranking(cards, votes, n = 3) {
   return { sample: !votes, top: top.slice(0, n) };
 }
 
+/* お知らせ */
+// 毎週土曜の19時(日本時間)に、その1週間で増えた作品をまとめて出す。issue は、その日時の作品がのるお知らせの日付(土曜日)
+export function issue(when) {
+  const d = new Date(Math.floor((+new Date(when) + 14 * 36e5) / 864e5) * 864e5); // 日本時間は+9時間。19時で日付が変わるように、さらに5時間進める
+  return new Date(+d + (6 - d.getUTCDay()) * 864e5).toISOString().slice(0, 10);
+}
+// opened より前からある作品は、お知らせにのせない。返すのは新しい順の [{ day, cards, ready }]。ready が false のものは、まだ19時になっていない下書き
+export function issues(cards, opened = '', now = new Date()) {
+  const by = {}, next = issue(now);
+  for (const c of cards) if (c.added && !(new Date(c.added) <= new Date(opened))) (by[issue(c.added)] ??= []).push(c);
+  return Object.keys(by).sort().reverse().map(day => ({ day, ready: day < next, cards: by[day].sort((a, b) => new Date(b.added) - new Date(a.added)) }));
+}
+
 /* 覚える */
 // いいねとお気に入り。同じ id は1回しか入らず、もう一度押すと外れる。見ている人のブラウザの中だけに残る
 export function marks(key) {
@@ -64,7 +77,7 @@ export function lacks(card, cards = [], id = slug(card)) { // 足りないもの
   if (cards.some(c => c.id === id)) out.push('ほかのカードと重ならないなまえ');
   return out;
 }
-export const plain = ({ id, style, play, cover, trial, ...card }) => card; // cards.json で足された項目を外して、card.json の中身に戻す
+export const plain = ({ id, style, play, cover, trial, added, ...card }) => card; // cards.json で足された項目を外して、card.json の中身に戻す
 export function submission(card, site, id) { // GitHubで新しいファイルを作る画面へのリンク。id を渡すと、いまあるカードを直す画面になる
   if (id) return { path: `cards/${id}/card.json`, json: JSON.stringify(card, null, 2) + '\n', fits: false, href: `https://github.com/${site.repo}/edit/${site.branch}/cards/${id}/card.json` };
   const path = `cards/${slug(card) || 'my-tool'}/card.json`, json = JSON.stringify(card, null, 2) + '\n';

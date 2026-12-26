@@ -151,6 +151,11 @@ python tools/build.py --check
 - 自分のGitHubは2段階認証にします。取りこめる人は、信頼できる人だけにします
 - リポジトリの場所を変えたときは `site.json` の `repo` と `home`（公開されたサイトのURL）、`index.html` の上のほうにある `duckthen.github.io` を直します
 
+### 毎週のお知らせ
+
+[お知らせページ](https://duckthen.github.io/ahiru-stand/news.html)は、毎週土曜の19時（日本時間）に、その1週間で増えた作品へ自動で切りかわります。`news.html?slack` を開くと、次のお知らせの下書きと、Slackに貼る文が出ます。
+`site.json` の `opened` より前からある作品は、お知らせにのりません。
+
 ### 画面の言葉を直す
 
 訳は `lang/en.json` と `lang/zh.json` にあります。左が画面の日本語、右が訳です。`{}` には数や名前が入るので、消さないでください。画面の日本語を変えたときは、左の見出しも同じ文に直します。訳がない文は、日本語のまま出ます。

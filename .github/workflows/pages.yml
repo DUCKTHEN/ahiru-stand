@@ -19,8 +19,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0  # いつ並んだかを調べるため
       - run: mkdir _site && python3 tools/build.py --site _site  # 直すところがあるカードは、ファイルごと飛ばす
-      - run: cp -r index.html play.html nakami-map.html tools style.css app.js lang.js lang core.js duck.js scene.js spec.html SPEC.md starter site.json cards.json duck look pr _site/
+      - run: cp -r index.html news.html news.js play.html nakami-map.html tools style.css app.js lang.js lang core.js duck.js scene.js spec.html SPEC.md starter site.json cards.json duck look pr _site/
       - uses: actions/upload-pages-artifact@v3
       - id: out
         uses: actions/deploy-pages@v4
