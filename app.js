@@ -1,9 +1,12 @@
 import { duck, family, hex, inkOn, glowOn, contrast, COLORS, EYES, PATTERNS, HATS, SEASONS, period, inSeason } from './duck.js';
 import { scene } from './scene.js';
+import { tr, said, page, switcher, LANG } from './lang.js';
 import * as core from './core.js'; // 計算、保存、提出のしくみは全部ここ
 const { MOODS, TIMES, TAGS, list, mix, https } = core;
 const $ = i => document.getElementById(i);
 const el = (t, p = {}, ...k) => { const n = Object.assign(document.createElement(t), p); n.append(...k.filter(Boolean)); return n; };
+page(); switcher($('lang'));
+if (LANG === 'zh') document.head.append(el('link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&display=swap' }));
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const any = a => a[Math.floor(Math.random() * a.length)];
 const LIGHT = { はかどりたい: [1.05, .99, .88], なにか作りたい: [1.05, .93, .98], ながめていたい: [.9, .97, 1.06], じっくり調べたい: [.66, .62, .86], 笑いたい: [.97, 1.04, .93], '': [1, 1, 1] };
@@ -16,7 +19,7 @@ const base = c => core.folder(c, from);
 function chips(box, name, items, { multi, value, all, onpick } = {}) {
   const make = (v, text, c) => {
     const i = el('input', { type: multi ? 'checkbox' : 'radio', name, value: v, checked: list(value).includes(v) || v === value });
-    const s = el('span', { textContent: text, title: text });
+    const s = el('span', { textContent: tr(text), title: tr(text) });
     if (c) s.style.setProperty('--c', c);
     return el('label', { className: v === '' ? 'any' : '' }, i, s);
   };
@@ -42,11 +45,11 @@ function put(say) {
   const { c, hit, miss, score, max } = menu[pos];
   $('servedDuck').replaceChildren(duck(c, { base: base(c), name: false }));
   $('mirror').replaceChildren(duck(c, { base: base(c), name: false }));
-  play($('servedDuck'), 'plop'); $('shot').hidden = !c.cover; if (c.cover) { $('shot').src = base(c) + c.cover; $('shot').alt = `${c.title} の画面`; play($('shot'), 'plop'); }
-  $('lNo').textContent = say || `見つかったアヒル${pos ? `・${pos + 1}羽目` : ''}`;
-  $('lName').textContent = c.title; $('lLead').textContent = c.lead;
-  $('lWhy').textContent = say ? list(c.moods)[0] ? `「${c.moods[0]}」気分の日に` : '' : !hit.length ? miss.length ? '条件とはちがうけど、こんなのもあります' : 'おまかせで選びました'
-    : miss.length ? `${hit.join('、')} が合いました` : '条件にぴったりです';
+  play($('servedDuck'), 'plop'); $('shot').hidden = !c.cover; if (c.cover) { $('shot').src = base(c) + c.cover; $('shot').alt = tr`${c.title} の画面`; play($('shot'), 'plop'); }
+  $('lNo').textContent = say || tr`見つかったアヒル${pos ? tr`・${pos + 1}羽目` : ''}`;
+  $('lName').textContent = c.title; $('lLead').textContent = said(c, 'lead');
+  $('lWhy').textContent = say ? list(c.moods)[0] ? tr`「${tr(c.moods[0])}」気分の日に` : '' : !hit.length ? miss.length ? tr('条件とはちがうけど、こんなのもあります') : tr('おまかせで選びました')
+    : miss.length ? tr`${hit.map(x => tr(x)).join(LANG === 'en' ? ', ' : '、')} が合いました` : tr('条件にぴったりです');
   $('lScore').hidden = !max; $('lScore').replaceChildren(`score ${score} / ${max}`, el('i', {}, el('u'))); $('lScore').querySelector('u').style.width = `${max ? score / max * 100 : 0}%`;
   open = null; $('servedDuck').dataset.id = c.id;
 }
@@ -65,20 +68,20 @@ $('see').onclick = $('servedDuck').onclick = $('shot').onclick = () => show($('s
 /* いいね */
 // 1つのツールに1回だけ。もう一度押すと取り消し。いまは見ている人のブラウザの中だけで数える
 function like(c) {
-  const b = el('button', { type: 'button', className: 'like' }); b.dataset.like = c.id; b.setAttribute('aria-label', `${c.title} にいいね`);
+  const b = el('button', { type: 'button', className: 'like' }); b.dataset.like = c.id; b.setAttribute('aria-label', tr`${c.title} にいいね`);
   b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3C5.2 15.6 3 12.4 3 8.9 3 6.2 5 4.3 7.5 4.3c1.9 0 3.5 1 4.5 2.8 1-1.8 2.6-2.8 4.5-2.8C19 4.3 21 6.2 21 8.9c0 3.5-2.2 6.7-9 11.4Z"/></svg><span></span>';
   b.onclick = () => { likes.toggle(c.id); document.querySelectorAll(`[data-like="${c.id}"]`).forEach(x => paint(x)); if (nodes.has(c.id)) paint(nodes.get(c.id).querySelector('.like')); if (likes.has(c.id)) play(b, 'pop'); };
   paint(b); return b;
 }
-function paint(b) { const on = likes.has(b.dataset.like); b.ariaPressed = String(on); b.lastChild.textContent = on ? 'いいね済み' : 'いいね'; }
+function paint(b) { const on = likes.has(b.dataset.like); b.ariaPressed = String(on); b.lastChild.textContent = on ? tr('いいね済み') : tr('いいね'); }
 
 /* プール */
 const nodes = new Map(), STEP = 12; // 一度に出す数。多くなっても、下の「自分の作品をのせる」まですぐ行けるようにする
 let shown = STEP;
 function node(c, i) {
   if (!nodes.has(c.id)) {
-    const b = el('button', { type: 'button', className: 'card', onclick: () => show(c.id) }, duck(c, { base: base(c) }), c.cover && el('img', { src: base(c) + c.cover, alt: '', loading: 'lazy', onerror() { this.remove(); } }), el('p', { textContent: c.lead }), el('span', { className: 'spec' }, el('i'), `${c.trial ? 'my-tool' : c.id} ${hex(c.duck?.body, '#ffcb3e')}`), c.trial && el('span', { className: 'trial', textContent: 'おためし' }));
-    b.setAttribute('aria-label', `${c.title}。${c.lead}`); b.style.setProperty('--c', hex(c.duck?.body, '#ffcb3e'));
+    const b = el('button', { type: 'button', className: 'card', onclick: () => show(c.id) }, duck(c, { base: base(c) }), c.cover && el('img', { src: base(c) + c.cover, alt: '', loading: 'lazy', onerror() { this.remove(); } }), el('p', { textContent: said(c, 'lead') }), el('span', { className: 'spec' }, el('i'), `${c.trial ? 'my-tool' : c.id} ${hex(c.duck?.body, '#ffcb3e')}`), c.trial && el('span', { className: 'trial', textContent: tr('おためし') }));
+    b.setAttribute('aria-label', `${c.title}。${said(c, 'lead')}`); b.style.setProperty('--c', hex(c.duck?.body, '#ffcb3e'));
     const n = el('div', { className: 'slot' }, b, !c.trial && like(c)); n.style.setProperty('--d', `${-i * .9}s`); nodes.set(c.id, n);
   }
   return nodes.get(c.id);
@@ -88,8 +91,8 @@ function draw(move) {
   const now = core.search(view, $('q').value).filter(c => (!col || color(c) === col) && (!f || fav.has(c.id)));
   const old = new Map([...$('ducks').children].map(n => [n, n.getBoundingClientRect()]));
   $('ducks').replaceChildren(...now.slice(0, shown).map(node));
-  const rest = now.length - shown; $('moreRow').hidden = rest <= 0; $('more').textContent = `もっと見る（あと${rest}羽）`;
-  $('count').textContent = now.length ? `${now.length}羽が泳いでいます` : f && !fav.size ? 'お気に入りはまだいません。カードの中から追加できます' : 'あてはまるアヒルがいません。色や言葉を変えてみてください';
+  const rest = now.length - shown; $('moreRow').hidden = rest <= 0; $('more').textContent = tr`もっと見る（あと${rest}羽）`;
+  $('count').textContent = now.length ? tr`${now.length}羽が泳いでいます` : f && !fav.size ? tr('お気に入りはまだいません。カードの中から追加できます') : tr('あてはまるアヒルがいません。色や言葉を変えてみてください');
   if (move && !calm) for (const n of $('ducks').children) {
     const a = old.get(n), b = n.getBoundingClientRect(); if (!a) continue;
     const x = a.left - b.left, y = a.top - b.top;
@@ -108,15 +111,15 @@ function show(id, fromHash) {
   open = id; const body = hex(c.duck?.body, '#ffcb3e');
   $('cHead').replaceChildren(duck(c, { base: base(c), name: false }));
   $('cBelly').style.setProperty('--body', body); $('cBelly').style.setProperty('--tx', inkOn(body)); $('cBelly').style.setProperty('--glow', glowOn(body));
-  $('cName').textContent = c.title; $('cBy').textContent = `${c.by} がつくりました`;
+  $('cName').textContent = c.title; $('cBy').textContent = tr`${c.by} がつくりました`;
   $('cCover').hidden = !c.cover; if (c.cover) $('cCover').src = base(c) + c.cover;
-  $('cLead').textContent = c.lead; $('cText').textContent = c.text || '';
-  $('cTags').replaceChildren(...[...list(c.moods), c.time, ...list(c.tags)].filter(Boolean).map(t => el('span', { textContent: t })));
+  $('cLead').textContent = said(c, 'lead'); $('cText').textContent = said(c, 'text');
+  $('cTags').replaceChildren(...[...list(c.moods), c.time, ...list(c.tags)].filter(Boolean).map(t => el('span', { textContent: tr(t) })));
   const a = (t, href, cls = '') => href && el('a', { textContent: t, href, className: cls, target: '_blank', rel: 'noopener' });
-  const heart = el('button', { type: 'button', textContent: fav.has(id) ? 'お気に入り済み' : 'お気に入り' });
-  heart.onclick = () => { fav.toggle(id); heart.textContent = fav.has(id) ? 'お気に入り済み' : 'お気に入り'; draw(); };
-  $('cLinks').replaceChildren(...[!c.trial && like(c), c.play && a('ここで遊ぶ', core.links(c, from).play, 'go'), a('すぐ試す', https(c.open), 'go'), a('つくったものを見る', https(c.url)), heart,
-    c.trial ? el('button', { type: 'button', textContent: 'おためしを片づける', onclick: () => { trial(null); $('card').close(); } }) : el('button', { type: 'button', textContent: 'このアヒルを着がえさせる', onclick: () => { $('card').close(); change(c); } }), !c.trial && a('このアヒルのファイル', `https://github.com/${site.repo}/tree/${site.branch}/cards/${id}`)].filter(Boolean));
+  const heart = el('button', { type: 'button', textContent: fav.has(id) ? tr('お気に入り済み') : tr('お気に入り') });
+  heart.onclick = () => { fav.toggle(id); heart.textContent = fav.has(id) ? tr('お気に入り済み') : tr('お気に入り'); draw(); };
+  $('cLinks').replaceChildren(...[!c.trial && like(c), c.play && a(tr('ここで遊ぶ'), core.links(c, from).play, 'go'), a(tr('すぐ試す'), https(c.open), 'go'), a(tr('つくったものを見る'), https(c.url)), heart,
+    c.trial ? el('button', { type: 'button', textContent: tr('おためしを片づける'), onclick: () => { trial(null); $('card').close(); } }) : el('button', { type: 'button', textContent: tr('このアヒルを着がえさせる'), onclick: () => { $('card').close(); change(c); } }), !c.trial && a(tr('このアヒルのファイル'), `https://github.com/${site.repo}/tree/${site.branch}/cards/${id}`)].filter(Boolean));
   if (!$('card').open) $('card').showModal(); $('card').querySelector('.scroll').scrollTop = 0;
   if (!fromHash) history.replaceState(null, '', '#duck-' + id);
 }
@@ -128,42 +131,45 @@ addEventListener('hashchange', route);
 
 /* 自分の作品をのせる */
 const own = (box, name, cur) => {
-  chips(box, name, box === 'mBill' ? [['#ff9753', 'オレンジ', '#ff9753'], ['#ffc23d', 'きいろ', '#ffc23d'], ['#f0708f', 'ピンク', '#f0708f'], ['#7f6bd1', 'むらさき', '#7f6bd1'], ['#5b4a52', 'こげちゃ', '#5b4a52']] : Object.entries(COLORS).map(([k, v]) => [v, k, v]), { value: cur });
-  const p = el('input', { type: 'color', value: cur, id: box + 'Free', title: '好きな色' }); p.setAttribute('aria-label', '好きな色');
+  chips(box, name, box === 'mBill' ? [['#ff9753', tr('オレンジ'), '#ff9753'], ['#ffc23d', tr('きいろ'), '#ffc23d'], ['#f0708f', tr('ピンク'), '#f0708f'], ['#7f6bd1', tr('むらさき'), '#7f6bd1'], ['#5b4a52', tr('こげちゃ'), '#5b4a52']] : Object.entries(COLORS).map(([k, v]) => [v, k, v]), { value: cur });
+  const p = el('input', { type: 'color', value: cur, id: box + 'Free', title: tr('好きな色') }); p.setAttribute('aria-label', tr('好きな色'));
   p.oninput = () => { $(box).querySelectorAll('[type=radio]').forEach(r => r.checked = false); made(); };
   $(box).append(p); $(box).addEventListener('change', e => { if (e.target.type === 'radio') p.value = e.target.value; });
 };
 let editing = null, wear, keepDraft = null; // editing は着がえ中のカード、wear は見本に着せるもの
 const slug = () => editing?.id || core.slug(recipe());
+let spoken = {}, spokenFor = ''; // ほかの言葉の訳と、その元になった文
+const source = () => $('mLead').value.trim() + '\n' + $('mText').value.trim();
 function recipe() {
   const v = i => $(i).value.trim(), d = { body: $('mBodyFree').value, bill: $('mBillFree').value, eyes: got('mEyes')[0], pattern: got('mPattern')[0], hat: got('mHat')[0], season: got('mSeason')[0] };
-  const old = editing ? core.plain(editing) : {}, was = { ...old.duck }; delete old.open; if (was.hat !== d.hat) delete was.hatColor; // 画面にない項目は、そのまま残す
-  return { ...old, title: v('mTitle'), by: v('mBy'), lead: v('mLead'), text: v('mText'), url: v('mUrl'), ...(v('mOpen') && { open: v('mOpen') }), moods: got('mMoods'), time: got('mTime')[0], tags: got('mTags'), duck: { ...was, ...d } };
+  const old = editing ? core.plain(editing) : {}, was = { ...old.duck }; for (const k of ['open', 'ja', 'en', 'zh']) delete old[k]; if (was.hat !== d.hat) delete was.hatColor; // 画面にない項目は、そのまま残す
+  return { ...old, title: v('mTitle'), by: v('mBy'), lead: v('mLead'), text: v('mText'), url: v('mUrl'), ...(v('mOpen') && { open: v('mOpen') }), moods: got('mMoods'), time: got('mTime')[0], tags: got('mTags'), ...(source() === spokenFor && spoken), duck: { ...was, ...d } };
 }
 const lacks = r => core.lacks(r, cards.filter(c => c !== editing), slug());
 function made() {
   const r = recipe(), { path, json, fits, href } = core.submission(r, site, editing?.id);
-  $('mDuck').replaceChildren(duck({ ...r, title: r.title || 'なまえ', style: editing?.style }, { base: editing ? base(editing) : '', wear }));
-  $('mTip').textContent = near(r.duck.body, r.duck.bill) ? '体とくちばしの色が近くて、顔が見えにくいかも' : '';
+  $('mDuck').replaceChildren(duck({ ...r, title: r.title || tr('なまえ'), style: editing?.style }, { base: editing ? base(editing) : '', wear }));
+  $('mTip').textContent = near(r.duck.body, r.duck.bill) ? tr('体とくちばしの色が近くて、顔が見えにくいかも') : '';
   $('mPath').textContent = path; $('mJson').textContent = json;
   const lack = lacks(r);
-  $('mWarn').textContent = lack.length ? `あと必要なもの: ${lack.join('、')}` : editing ? '着がえる準備ができました' : '作品をのせる準備ができました';
+  $('mWarn').textContent = lack.length ? tr`あと必要なもの: ${lack.map(x => tr(x)).join(LANG === 'en' ? ', ' : '、')}` : editing ? tr('着がえる準備ができました') : tr('作品をのせる準備ができました');
   if (lack.length) { $('mGo').removeAttribute('href'); $('mGo').ariaDisabled = 'true'; }
   else {
     $('mGo').href = href; $('mGo').ariaDisabled = 'false';
-    if (!fits && !editing) $('mWarn').textContent = '説明が長くてリンクに入りきりません。「中身をコピー」を押してから開いて、GitHubの画面に貼ってください';
+    if (!fits && !editing) $('mWarn').textContent = tr('説明が長くてリンクに入りきりません。「中身をコピー」を押してから開いて、GitHubの画面に貼ってください');
   }
   const s = SEASONS.find(w => w.id === r.duck.season);
-  $('mWhen').textContent = s ? `${s.name}は${period(s)}のあいだ着ます。ほかの日は、上で選んだおめかしに戻ります` : r.duck.season === 'auto' ? '新しい季節の服が出ると、そのたびに自動で着がえます' : '';
+  $('mWhen').textContent = s ? tr`${tr(s.name)}は${period(s)}のあいだ着ます。ほかの日は、上で選んだおめかしに戻ります` : r.duck.season === 'auto' ? tr('新しい季節の服が出ると、そのたびに自動で着がえます') : '';
   if (!editing) try { localStorage.setItem('draft', json); } catch {}
 }
 function load(r) {
   const d = r.duck || {};
   for (const [i, k] of [['mUrl', 'url'], ['mTitle', 'title'], ['mBy', 'by'], ['mLead', 'lead'], ['mText', 'text'], ['mOpen', 'open']]) $(i).value = r[k] || '';
+  spoken = Object.fromEntries(['ja', 'en', 'zh'].filter(k => r[k]).map(k => [k, r[k]])); spokenFor = source();
   own('mBody', 'mb', hex(d.body, COLORS.きいろ)); own('mBill', 'mi', hex(d.bill, '#ff9753'));
   chips('mEyes', 'me', Object.entries(EYES), { value: EYES[d.eyes] ? d.eyes : 'normal' }); chips('mPattern', 'mp', Object.entries(PATTERNS), { value: PATTERNS[d.pattern] ? d.pattern : 'none' });
   chips('mHat', 'mh', Object.entries(HATS), { value: HATS[d.hat] ? d.hat : 'none' });
-  chips('mSeason', 'ms', [['none', '着がえない'], ['auto', 'おまかせ'], ...SEASONS.filter(w => !w.off || w.id === d.season).map(w => [w.id, `${w.name} ${period(w)}`])], { value: d.season === 'auto' || SEASONS.some(w => w.id === d.season) ? d.season : 'none' }); chips('mMoods', 'mm', MOODS, { multi: true, value: list(r.moods) });
+  chips('mSeason', 'ms', [['none', tr('着がえない')], ['auto', tr('おまかせ')], ...SEASONS.filter(w => !w.off || w.id === d.season).map(w => [w.id, `${tr(w.name)} ${period(w)}`])], { value: d.season === 'auto' || SEASONS.some(w => w.id === d.season) ? d.season : 'none' }); chips('mMoods', 'mm', MOODS, { multi: true, value: list(r.moods) });
   chips('mTime', 'mt', TIMES, { value: r.time || TIMES[0] }); chips('mTags', 'mg', TAGS, { multi: true, value: list(r.tags) });
   made();
 }
@@ -171,7 +177,7 @@ $('mHat').addEventListener('change', () => wear = got('mHat')[0]);
 $('mSeason').addEventListener('change', () => { const v = got('mSeason')[0]; wear = v === 'none' ? got('mHat')[0] : v === 'auto' ? (SEASONS.find(w => !w.off && inSeason(w)) || SEASONS.find(w => !w.off))?.id : v; });
 $('mk').oninput = $('mk').onchange = made; $('mk').onsubmit = e => e.preventDefault();
 $('mix').onclick = () => { wear = undefined; load({ ...recipe(), duck: { season: got('mSeason')[0], body: any(Object.values(COLORS)), bill: any(['#ff9753', '#ff9753', '#ffc23d', '#f0708f']), eyes: any(Object.keys(EYES)), pattern: any(Object.keys(PATTERNS)), hat: any(Object.keys(HATS)) } }); play($('mDuck'), 'plop'); };
-$('mCopy').onclick = async () => { let t = 'コピーしました'; try { await navigator.clipboard.writeText($('mJson').textContent); } catch { t = 'コピーできませんでした'; } $('mCopy').textContent = t; setTimeout(() => $('mCopy').textContent = '中身をコピー', 1800); };
+$('mCopy').onclick = async () => { let t = tr('コピーしました'); try { await navigator.clipboard.writeText($('mJson').textContent); } catch { t = tr('コピーできませんでした'); } $('mCopy').textContent = t; setTimeout(() => $('mCopy').textContent = tr('中身をコピー'), 1800); };
 $('mUrl').addEventListener('change', async () => { // GitHubの公開情報から、空いている欄だけ埋める
   const r = await core.fromGitHub($('mUrl').value); if (!r) return;
   $('mTitle').value ||= r.title; $('mBy').value ||= r.by; $('mLead').value ||= r.lead; $('mOpen').value ||= r.open; made();
@@ -182,31 +188,31 @@ function change(c) { // いまあるカードを読みこんで直す。null で
   if (c && !editing) keepDraft = recipe();
   editing = c; wear = undefined; load(c ? core.plain(c) : keepDraft || {});
   $('make').classList.toggle('editing', !!c); $('eBar').hidden = !c; $('mAI').hidden = !!c;
-  if (c) $('eName').textContent = `${c.title} を着がえさせています`;
-  $('mGo').textContent = c ? '中身をコピーしてGitHubを開く' : 'GitHubで提出する';
-  $('sNew').hidden = !!c; $('sEdit').hidden = !c; $('sHead').textContent = c ? '着がえを届ける' : 'スタンドに並べる';
+  if (c) $('eName').textContent = tr`${c.title} を着がえさせています`;
+  $('mGo').textContent = c ? tr('中身をコピーしてGitHubを開く') : tr('GitHubで提出する');
+  $('sNew').hidden = !!c; $('sEdit').hidden = !c; $('sHead').textContent = c ? tr('着がえを届ける') : tr('スタンドに並べる');
   if (c) $('eBar').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
 }
 $('eQuit').onclick = () => change(null);
-$('mGo').addEventListener('click', () => { if (editing && $('mGo').href) navigator.clipboard?.writeText($('mJson').textContent).then(() => $('mWarn').textContent = '新しい中身をコピーしました。GitHubの画面で全部選んで貼ってください', () => $('mWarn').textContent = 'コピーできませんでした。「中身をコピー」を押してください'); });
+$('mGo').addEventListener('click', () => { if (editing && $('mGo').href) navigator.clipboard?.writeText($('mJson').textContent).then(() => $('mWarn').textContent = tr('新しい中身をコピーしました。GitHubの画面で全部選んで貼ってください'), () => $('mWarn').textContent = tr('コピーできませんでした。「中身をコピー」を押してください')); });
 
 /* AIに書いてもらう */
 let before = null;
-$('aAsk').onclick = async () => { let t = 'コピーしました'; try { await navigator.clipboard.writeText(core.askAI(recipe())); } catch { t = 'コピーできませんでした'; } $('aAsk').textContent = t; setTimeout(() => $('aAsk').textContent = '頼む文をコピー', 1800); };
+$('aAsk').onclick = async () => { let t = tr('コピーしました'); try { await navigator.clipboard.writeText(core.askAI(recipe(), { ja: '日本語', en: '英語', zh: '中国語（簡体字）' }[LANG])); } catch { t = tr('コピーできませんでした'); } $('aAsk').textContent = t; setTimeout(() => $('aAsk').textContent = tr('頼む文をコピー'), 1800); };
 $('aBack').oninput = e => {
   e.stopPropagation(); const v = $('aBack').value; if (!v.trim()) return $('aSay').textContent = '';
   const got = core.fromAI(v), now = recipe();
-  if (!got) return $('aSay').textContent = '答えを読みとれませんでした。{ から } までが入っているか見てください';
+  if (!got) return $('aSay').textContent = tr('答えを読みとれませんでした。{ から } までが入っているか見てください');
   before ||= now; load({ ...now, ...got, title: now.title || got.title }); $('aBack').value = ''; $('aUndo').hidden = false;
-  $('aSay').textContent = '下の欄に入れました。まちがいがないか、のせる前に読んでください';
+  $('aSay').textContent = tr('下の欄に入れました。まちがいがないか、のせる前に読んでください');
 };
-$('aUndo').onclick = () => { load(before); before = null; $('aUndo').hidden = true; $('aSay').textContent = '貼る前にもどしました'; };
+$('aUndo').onclick = () => { load(before); before = null; $('aUndo').hidden = true; $('aSay').textContent = tr('貼る前にもどしました'); };
 
 /* おためしと練習 */
 const near = (a, b) => contrast(a, b) < 1.25 && [1, 3, 5].reduce((s, i) => s + Math.abs(parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)), 0) < 90;
 function trial(r, quiet) { // 自分の画面だけに浮かべる
   cards = cards.filter(c => !c.trial); view = view.filter(c => !c.trial); menu = menu.filter(m => !m.c.trial); pos = 0; nodes.delete('my-trial');
-  if (r) { const c = { ...r, title: r.title || 'なまえ', by: r.by || 'わたし', lead: r.lead || 'つくりかけのアヒル', id: 'my-trial', trial: true }; cards.push(c); view.unshift(c); }
+  if (r) { const c = { ...r, title: r.title || tr('なまえ'), by: r.by || tr('わたし'), lead: r.lead || tr('つくりかけのアヒル'), id: 'my-trial', trial: true }; cards.push(c); view.unshift(c); }
   try { r ? localStorage.setItem('trial', JSON.stringify(r)) : localStorage.removeItem('trial'); } catch {}
   if (r && !quiet) { $('q').value = ''; setPick('fColor', ['']); $('onlyFav').ariaPressed = 'false'; }
   draw();
@@ -215,11 +221,11 @@ function trial(r, quiet) { // 自分の画面だけに浮かべる
 }
 $('mTry').onclick = () => trial(recipe());
 const DRILL = [
-  ['1. フォークする', '人の置き場所には直接書けないので、まず自分用の写しを作ります。GitHubで提出するときは自動で作られます。', '写しを作る', () => `${site.repo}\n  ↓ 写す\nあなた/${site.repo.split('/')[1]}`],
-  ['2. コミットする', 'アヒルのファイルを足したり直したりして、その変更を記録します。ゲームのセーブと同じで、あとから戻れます。', 'Commit changes', () => `${editing ? '±' : '+'} cards/${slug() || 'my-tool'}/card.json\n\n${$('mJson').textContent}`],
-  ['3. プルリクエストを送る', '「このアヒルを取りこんでください」とお願いします。ひとこと添えると親切です。', 'Create pull request', () => `${recipe().title || 'なまえ'} ${editing ? 'のアヒルを着がえさせました' : 'のアヒルを足しました'}`],
-  ['4. 自動チェック', 'カードの書きまちがいを機械が調べます。直すところがあれば、日本語で教えてくれます。', 'チェックを受ける', () => { const l = lacks(recipe()); return l.length ? `NG 本番までに必要なもの\n   - ${l.join('\n   - ')}` : `OK ${slug()}`; }],
-  ['5. 取りこまれる', '管理する人が中身を見て Merge を押すと、スタンドに並びます。これで提出は完了です。', 'プールへ泳がせる', () => 'Merged']
+  [tr('1. フォークする'), tr('人の置き場所には直接書けないので、まず自分用の写しを作ります。GitHubで提出するときは自動で作られます。'), tr('写しを作る'), () => tr`${site.repo}\n  ↓ 写す\nあなた/${site.repo.split('/')[1]}`],
+  [tr('2. コミットする'), tr('アヒルのファイルを足したり直したりして、その変更を記録します。ゲームのセーブと同じで、あとから戻れます。'), 'Commit changes', () => `${editing ? '±' : '+'} cards/${slug() || 'my-tool'}/card.json\n\n${$('mJson').textContent}`],
+  [tr('3. プルリクエストを送る'), tr('「このアヒルを取りこんでください」とお願いします。ひとこと添えると親切です。'), 'Create pull request', () => `${recipe().title || tr('なまえ')} ${editing ? tr('のアヒルを着がえさせました') : tr('のアヒルを足しました')}`],
+  [tr('4. 自動チェック'), tr('カードの書きまちがいを機械が調べます。直すところがあれば、日本語で教えてくれます。'), tr('チェックを受ける'), () => { const l = lacks(recipe()); return l.length ? tr`NG 本番までに必要なもの\n   - ${l.map(x => tr(x)).join('\n   - ')}` : `OK ${slug()}`; }],
+  [tr('5. 取りこまれる'), tr('管理する人が中身を見て Merge を押すと、スタンドに並びます。これで提出は完了です。'), tr('プールへ泳がせる'), () => 'Merged']
 ];
 let at = 0;
 function drill() {
@@ -227,7 +233,7 @@ function drill() {
   $('dTitle').textContent = t; $('dText').textContent = x; $('dNext').textContent = b; $('dCode').textContent = code();
   $('dSteps').replaceChildren(...DRILL.map((_, i) => el('i', { className: i <= at ? 'on' : '' })));
 }
-$('mDrill').onclick = () => { at = 0; $('dDuck').replaceChildren(duck({ ...recipe(), title: recipe().title || 'なまえ' })); drill(); $('drill').showModal(); };
+$('mDrill').onclick = () => { at = 0; $('dDuck').replaceChildren(duck({ ...recipe(), title: recipe().title || tr('なまえ') })); drill(); $('drill').showModal(); };
 $('dNext').onclick = () => { if (++at < DRILL.length) { drill(); play($('dDuck'), 'shake'); } else { $('drill').close(); trial(recipe()); } };
 $('dQuit').onclick = () => $('drill').close();
 
@@ -244,24 +250,24 @@ $('film').onclose = () => $('fVideo').pause();
 
 /* 自分のUIで作る */
 $('oAsk').onclick = async () => { // Claudeなどに渡す文
-  const t = `「あひるスタンド」の設計仕様で、オリジナルのUIを作りたいです。\n\n1. まず SPEC.md を読んでください\n2. core.js と tools/build.py はそのまま使ってください\n3. site.json と cards/ は変えないでください。院のみんなの同じ作品が並ぶポータルにします\n4. 見た目は starter/index.html から始めて、アヒルのデザインは使わずに、わたしの好きな世界観で作ってください\n5. 作り始める前に、どんな世界観にしたいかをわたしに聞いてください\n\nリポジトリ: https://github.com/${site.repo}`;
-  let s = 'コピーしました'; try { await navigator.clipboard.writeText(t); } catch { s = 'コピーできませんでした'; } $('oAsk').textContent = s; setTimeout(() => $('oAsk').textContent = 'Claudeに頼む文をコピー', 1800);
+  const t = tr`「あひるスタンド」の設計仕様で、オリジナルのUIを作りたいです。\n\n1. まず SPEC.md を読んでください\n2. core.js と tools/build.py はそのまま使ってください\n3. site.json と cards/ は変えないでください。院のみんなの同じ作品が並ぶポータルにします\n4. 見た目は starter/index.html から始めて、アヒルのデザインは使わずに、わたしの好きな世界観で作ってください\n5. 作り始める前に、どんな世界観にしたいかをわたしに聞いてください\n\nリポジトリ: https://github.com/${site.repo}`;
+  let s = tr('コピーしました'); try { await navigator.clipboard.writeText(t); } catch { s = tr('コピーできませんでした'); } $('oAsk').textContent = s; setTimeout(() => $('oAsk').textContent = tr('Claudeに頼む文をコピー'), 1800);
 };
 
 /* はじまり */
-chips('oMood', 'om', MOODS, { all: 'なんでも', value: '' }); chips('oTime', 'ot', TIMES, { all: 'なんでも', value: '' });
-chips('oColor', 'oc', swatch, { all: '何色でも', value: '' }); chips('oTag', 'og', TAGS, { multi: true });
-chips('fColor', 'fc', swatch, { all: '全部の色', value: '', onpick: () => { shown = STEP; draw(true); } });
+chips('oMood', 'om', MOODS, { all: tr('なんでも'), value: '' }); chips('oTime', 'ot', TIMES, { all: tr('なんでも'), value: '' });
+chips('oColor', 'oc', swatch, { all: tr('何色でも'), value: '' }); chips('oTag', 'og', TAGS, { multi: true });
+chips('fColor', 'fc', swatch, { all: tr('全部の色'), value: '', onpick: () => { shown = STEP; draw(true); } });
 pour({ tags: [] }, false);
 try {
   ({ cards, site, from } = await core.load());
   view = mix(cards); draw();
   const d = new Date(), pick = cards.length && core.today(cards);
-  if (cards.length) { menu = [pick, ...mix(cards.filter(c => c !== pick))].map(c => core.match(c, {})); put(`きょうのおすすめ ${d.getMonth() + 1}/${d.getDate()}`); }
-  $('repo').append('このサイトの中身: ', el('a', { href: `https://github.com/${site.repo}`, textContent: `github.com/${site.repo}` }));
+  if (cards.length) { menu = [pick, ...mix(cards.filter(c => c !== pick))].map(c => core.match(c, {})); put(tr`きょうのおすすめ ${d.getMonth() + 1}/${d.getDate()}`); }
+  $('repo').append(tr('このサイトの中身: '), el('a', { href: `https://github.com/${site.repo}`, textContent: `github.com/${site.repo}` }));
   $('oFork').href = `https://github.com/${site.repo}/fork`;
   rank(); route();
-} catch (e) { $('count').textContent = 'アヒルを呼べませんでした。手元で見るときは python tools/serve.py を使ってください。'; }
+} catch (e) { $('count').textContent = tr('アヒルを呼べませんでした。手元で見るときは python tools/serve.py を使ってください。'); }
 let draft = {}; try { draft = JSON.parse(localStorage.getItem('draft') || '{}'); } catch {}
 load(draft);
 try { const t = JSON.parse(localStorage.getItem('trial')); if (t && cards.length) { trial(t, true); route(); } } catch {}

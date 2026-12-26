@@ -9,7 +9,7 @@ let w, d, $; let ng = 0, n = 0;
 const until = async (t, what) => { for (let i = 0; i < 80; i++) { if (t()) return; await wait(50); } throw Error(what + ' が4秒待っても起きません'); };
 const eq = (a, b, what = '') => { if (JSON.stringify(a) !== JSON.stringify(b)) throw Error(`${what} ${JSON.stringify(a)} になりました。正しくは ${JSON.stringify(b)}`); };
 const ok = (v, what) => { if (!v) throw Error(what); };
-const open = async (hash = '') => { f.src = `../index.html?t=${Date.now()}${hash}`; await new Promise(r => f.onload = r); w = f.contentWindow; d = w.document; $ = i => d.getElementById(i); await until(() => d.querySelector('.card') && $('mBodyFree'), '最初の表示'); };
+const open = async (hash = '', lang = 'ja') => { f.src = `../index.html?lang=${lang}&t=${Date.now()}${hash}`; await new Promise(r => f.onload = r); w = f.contentWindow; d = w.document; $ = i => d.getElementById(i); await until(() => d.querySelector('.card') && $('mBodyFree'), '最初の表示'); };
 const pick = (box, v) => { const i = [...$(box).querySelectorAll('input')].find(x => x.value === v); ok(i, `${box} に ${v} がありません`); if (!i.checked || i.type === 'checkbox') i.click(); };
 const type = (i, v) => { $(i).value = v; $(i).dispatchEvent(new w.Event('input', { bubbles: true })); };
 const ids = () => [...d.querySelectorAll('#ducks .card')].map(c => c.ariaLabel);
@@ -60,6 +60,22 @@ try {
     ok($('mGo').href.endsWith(`/edit/main/cards/${c.id}/card.json`), $('mGo').href); ok($('mWhen').textContent.includes('12/20'), '期間が出ません');
     pick('mHat', 'crown'); j = JSON.parse($('mJson').textContent); eq([j.duck.hat, j.duck.hatColor], ['crown', undefined]);
     $('eQuit').click(); eq([$('mTitle').value, $('eBar').hidden, $('mGo').textContent], ['"引用" & 記号', true, 'GitHubで提出する']);
+  });
+  await test('英語と中国語に切りかえると画面の文が全部変わって、選んだ言葉を覚えている', async () => {
+    for (const [g, title] of [['en', 'All ducks'], ['zh', '大家的鸭子']]) {
+      await open('', g); eq(d.querySelector('#pool h2').textContent, title); eq(d.querySelector('#lang [aria-current]').hreflang, g); await until(() => d.querySelector('#rankList li') && $('lNo').textContent, 'おすすめ');
+      const c = cards.find(x => x[g]); ok(d.body.textContent.includes(c[g].lead), '作品の訳が出ません');
+      d.querySelector('#ducks .card').click(); $('mDrill').click(); const left = [], walk = d.createTreeWalker(d.body, 4), known = /DUCKTHEN|日本語|中文/;
+      while (walk.nextNode()) { const t = walk.currentNode.data.trim(); if (/[ぁ-んァ-ヶ]/.test(t) && !known.test(t) && !walk.currentNode.parentElement.closest('pre,script,style')) left.push(t); }
+      eq(left, [], '日本語のまま:'); $('card').close(); $('drill').close();
+      pick('oMood', '笑いたい'); pick('mMoods', '笑いたい'); ok($('mJson').textContent.includes('笑いたい'), '保存する中身は日本語の見出しのままにします'); pick('mMoods', '笑いたい');
+    }
+    eq(w.localStorage.getItem('lang'), 'zh'); await open();
+  });
+  await test('AIが書いた訳も一緒に提出できて、文を書き直すと古い訳は外れる', async () => {
+    const was = $('mJson').textContent; $('aBack').value = '{"lead":"A duck tool","text":"t","ja":{"lead":"アヒルの道具"},"zh":{"lead":"鸭子工具","bad":1}}'; $('aBack').dispatchEvent(new w.Event('input', { bubbles: true }));
+    let j = JSON.parse($('mJson').textContent); eq([j.lead, j.ja, j.zh, j.en], ['A duck tool', { lead: 'アヒルの道具' }, { lead: '鸭子工具' }, undefined]);
+    type('mLead', 'Another'); j = JSON.parse($('mJson').textContent); eq([j.ja, j.zh], [undefined, undefined]); $('aUndo').click(); eq($('mJson').textContent, was);
   });
   await test('文字に書いたHTMLは動かない', async () => { const { duck } = await import('../duck.js'); const x = duck({ title: '<img src=x onerror=1>', by: '<b>x</b>' }).firstChild.shadowRoot.querySelector('.name'); eq(x.querySelectorAll('img,b').length, 0); });
   await test('乱暴なCSSでも自分の場所からはみ出さない', async () => { const { duck } = await import('../duck.js'), x = duck({ title: 'x' }), s = document.createElement('style'), p = document.createElement('div'); p.style.width = '200px'; s.textContent = ':host{position:fixed!important;inset:0!important;z-index:9999}'; x.firstChild.shadowRoot.append(s); p.append(x); document.body.append(p); const r = x.firstChild.getBoundingClientRect(); p.remove(); ok(r.width < 210, `幅が ${r.width} になりました`); });

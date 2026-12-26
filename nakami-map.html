@@ -147,9 +147,9 @@ for (const [c, t, show = c] of [...L, ['', 'できあがり', '*']]) {
 const WHAT = { '着がえ': 'いまあるカードを読みこんで、着せ替えて届ける', '息抜き': 'アヒルレースの動画。押した人だけが読みこむ', 'AIに書いてもらう': '頼む文のコピーと、返ってきた答えの流しこみ', '今週のランキング': '上位3羽を小さく出す。いまは見本', 'えらぶボタン': 'えらぶボタンと色の並びを作る', 'いいね': 'いいねのボタン。1つのツールに1回だけ', '気分でさがす': '部屋の光と水を変える、アヒルを出す', 'プール': 'アヒルを並べる、さがす、泳がせる', 'カードの中身': '押したときに開く説明', '自分の作品をのせる': '配合、card.json 作り、GitHubへのリンク', '自分のUIで作る': 'フォークの入口と、Claudeに頼む文', 'おためしと練習': '自分の画面だけに浮かべる、提出の練習', 'はじまり': 'カードを読んで最初の画面を出す' };
 const get = async u => { const r = await fetch(u); if (!r.ok) throw u; return (await r.text()).trimEnd().split(/\r?\n/); };
 try {
-  const [app, dk, css, html, build, sc, co] = await Promise.all(['app.js', 'duck.js', 'style.css', 'index.html', 'tools/build.py', 'scene.js', 'core.js'].map(get));
+  const [app, dk, css, html, build, sc, co, la] = await Promise.all(['app.js', 'duck.js', 'style.css', 'index.html', 'tools/build.py', 'scene.js', 'core.js', 'lang.js'].map(get));
   const marks = app.map((l, i) => [l.match(/^\/\* (.+) \*\/$/)?.[1], i]).filter(m => m[0]);
-  const rows = [['core.js', co.length, 'しくみの本体。読む、点をつける、いいね、提出。見た目を変えてもそのまま使える', 1], ['tools/build.py', build.length, 'カードの書きまちがいを探して、まとめる', 1], ['duck.js', dk.length, 'アヒル1羽を組み立てる。色、もよう、おめかしの一覧もここ', 1], ['scene.js', sc.length, '入口の景色。アヒルレースの画の手前で、水面とシャボン玉を動かす', 1], ['app.js の準備', marks[0][1], `部屋の光の色など。1〜${marks[0][1]}行目`],
+  const rows = [['core.js', co.length, 'しくみの本体。読む、点をつける、いいね、提出。見た目を変えてもそのまま使える', 1], ['tools/build.py', build.length, 'カードの書きまちがいを探して、まとめる', 1], ['duck.js', dk.length, 'アヒル1羽を組み立てる。色、もよう、おめかしの一覧もここ', 1], ['scene.js', sc.length, '入口の景色。アヒルレースの画の手前で、水面とシャボン玉を動かす', 1], ['lang.js', la.length, '日本語、英語、中国語を切りかえる。訳は lang フォルダにある', 1], ['app.js の準備', marks[0][1], `部屋の光の色など。1〜${marks[0][1]}行目`],
     ...marks.map(([n, i], k) => { const e = marks[k + 1]?.[1] ?? app.length; return [n, e - i, `app.js。${WHAT[n] || ''}。${i + 1}〜${e}行目`, n === '気分でさがす']; }),
     ['index.html', html.length, '画面の骨組みと文章'], ['style.css', css.length, 'スタンドの見た目']];
   const max = Math.max(...rows.map(r => r[1])), ks = Object.keys(COLORS);

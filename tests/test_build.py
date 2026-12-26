@@ -86,6 +86,22 @@ class カード(unittest.TestCase):
             with self.subTest(w):
                 self.assertTrue(build.check_wardrobe([w]))
 
+    def test_訳した文(self):
+        self.assertEqual(self.look(en={'lead': 'Hi', 'text': 'ok'}, zh={'lead': '你好'}), [])
+        for bad in ({'en': 'Hi'}, {'en': {'lead': 'x' * 61}}, {'zh': {'title': 'x'}}, {'ja': {'text': 3}}):
+            with self.subTest(bad):
+                self.assertTrue(self.look(**bad))
+
+    def test_画面の訳がそろっている(self):
+        en, zh = (json.loads((build.ROOT / 'lang' / f'{n}.json').read_text(encoding='utf-8')) for n in ('en', 'zh'))
+        self.assertEqual(set(en), set(zh))
+        for k in en:
+            self.assertEqual({k.count('{}')}, {en[k].count('{}'), zh[k].count('{}')}, k)
+        for w in build.WARDROBE:
+            self.assertIn(w['name'], en)
+        for w in build.MOODS + build.TIMES:
+            self.assertIn(w, en)
+
     def test_季節の服はseasonにだけ書ける(self):
         self.assertEqual(self.look(duck={'season': 'sheep', 'hat': 'crown'}), [])
         self.assertEqual(self.look(duck={'season': 'auto'}), [])

@@ -14,6 +14,14 @@
     "日本語OK",
     "改造OK"
   ],
+  "en": {
+    "lead": "A retro little window showing weather for any place you type",
+    "text": "Type a place name and this small Windows widget shows its weather. You can switch between Japanese and English.\n\nYou need your own OpenWeatherMap API key."
+  },
+  "zh": {
+    "lead": "输入地名就能马上看到天气的复古小窗口",
+    "text": "输入地名，就会显示当地天气的Windows小组件。可以切换日语和英语。\n\n使用前需要自己准备OpenWeatherMap的API密钥。"
+  },
   "duck": {
     "body": "#86cdf0",
     "bill": "#ff9753",

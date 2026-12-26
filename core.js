@@ -38,7 +38,7 @@ export function match(c, want, colorOf = () => '') {
   return { c, score, max, hit, miss };
 }
 export const order = (cards, want, colorOf) => mix(cards).map(c => match(c, want, colorOf)).sort((a, b) => b.score - a.score); // 同点はくじ引き
-export const search = (cards, words) => { const q = words.trim().toLowerCase(); return cards.filter(c => [c.title, c.by, c.lead, c.text, ...list(c.tags)].join(' ').toLowerCase().includes(q)); };
+export const search = (cards, words) => { const q = words.trim().toLowerCase(); return cards.filter(c => [c.title, c.by, c.lead, c.text, ...['ja', 'en', 'zh'].flatMap(g => [c[g]?.lead, c[g]?.text]), ...list(c.tags)].join(' ').toLowerCase().includes(q)); };
 export const today = (cards, d = new Date()) => cards[(d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate()) % cards.length]; // 1日で変わるおすすめ
 // 今週のランキング。votes は { カードのid: 今週のいいねの数 }。まだ集計のしくみがないので、渡さなければ見本として先頭から並べる
 export function ranking(cards, votes, n = 3) {
@@ -73,7 +73,7 @@ export function submission(card, site, id) { // GitHubで新しいファイル�
   return { path, json, fits, href: fits ? full : to };
 }
 // 自分のAIに説明を書いてもらう。askAI の文をAIに貼り、返ってきた答えを fromAI に渡すと、使える項目だけが残る
-export const askAI = card => `わたしが作ったツールを紹介する文を、日本語で書いてください。大学院のみんなの作品が並ぶポータルにのせます。
+export const askAI = (card, speak = '日本語') => `わたしが作ったツールを紹介する文を、${speak}で書いてください。わたしへの質問や返事も${speak}でお願いします。大学院のみんなの作品が並ぶポータルにのせます。
 
 いまわかっていること
 - URL: ${card.url || 'まだありません'}
@@ -84,13 +84,16 @@ export const askAI = card => `わたしが作ったツールを紹介する文�
 進めかた
 1. URLが開けるなら、READMEを読んでください
 2. 開けないときや、何ができるツールかはっきりしないときは、書く前にわたしへ3つまで質問してください
-3. 確かめられないことは書かないでください。大げさにほめず、友だちに話すようなふつうの日本語にしてください
+3. 確かめられないことは書かないでください。大げさにほめず、友だちに話すようなふつうの文にしてください
 4. 最後に、次の形のJSONだけをコードブロックで出してください
 
 {
   "title": "ツールのなまえ。40文字まで",
   "lead": "何ができるかをひとことで。60文字まで",
   "text": "できること、使いかた、必要なもの。300文字くらい",
+  "ja": { "lead": "leadの日本語訳。60文字まで", "text": "textの日本語訳を短く" },
+  "en": { "lead": "leadの英語訳。60文字まで", "text": "textの英語訳を短く" },
+  "zh": { "lead": "leadの中国語（簡体字）訳。60文字まで", "text": "textの中国語訳を短く" },
   "moods": ["合うものを1つか2つ: ${MOODS.join(' / ')}"],
   "time": "どれか1つ: ${TIMES.join(' / ')}",
   "tags": ["当てはまると確かめられたものだけ: ${TAGS.join(' / ')}"]
@@ -101,6 +104,7 @@ export function fromAI(answer) { // 読めなければ null
   if (!r || typeof r !== 'object') return null;
   const out = {}, word = (k, n) => { if (typeof r[k] === 'string' && r[k].trim()) out[k] = [...r[k].trim()].slice(0, n).join(''); };
   word('title', 40); word('lead', 60); word('text', 2000);
+  for (const g of ['ja', 'en', 'zh']) { const t = {}; for (const [k, n] of [['lead', 60], ['text', 2000]]) if (typeof r[g]?.[k] === 'string' && r[g][k].trim()) t[k] = [...r[g][k].trim()].slice(0, n).join(''); if (Object.keys(t).length) out[g] = t; }
   for (const [k, all] of [['moods', MOODS], ['tags', TAGS]]) { const v = all.filter(x => list(r[k]).includes(x)); if (v.length) out[k] = v; }
   if (TIMES.includes(r.time)) out.time = r.time;
   return Object.keys(out).length ? out : null;

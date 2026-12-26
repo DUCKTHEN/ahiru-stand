@@ -142,3 +142,7 @@ dl{margin:0;display:grid;gap:22px;align-content:start}dt{font-weight:700}dd{marg
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 #eBar{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fff3cf;color:var(--ink);border-radius:18px;padding:14px 20px;margin-bottom:18px;scroll-margin-top:16px}#eBar[hidden]{display:none}#eBar p{margin:0}#mWhen{margin:8px 0 0;font-size:14px}#mWhen:empty{display:none}
 .brand p b{margin-right:10px;padding:2px 11px;border-radius:99px;background:#6a568f;color:#fffafd;font-size:14px;-webkit-text-stroke:0}
+:lang(zh-CN) body,:lang(zh-CN) .lang{font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+nav{flex-wrap:wrap;align-items:center}.lang{display:flex;background:var(--paper);border-radius:99px;padding:4px}nav .lang a{min-height:36px;padding:3px 12px;background:none;font-size:14px}nav .lang a[aria-current]{background:var(--deep);color:var(--paper)}
+nav a{white-space:nowrap}
+@media(max-width:520px){.lang{flex:1 0 100%}nav .lang a{flex:1}}

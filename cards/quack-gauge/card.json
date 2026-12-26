@@ -14,6 +14,14 @@
     "日本語OK",
     "改造OK"
   ],
+  "en": {
+    "lead": "A pool duck shows how much Codex and Claude you have left",
+    "text": "A small Windows window that stays on top. The duck drifts left as your usage runs down and starts crying at 20% or less. You can show up to three Claude accounts separately.\n\nNeeds Windows 11 and Python 3.10 or later. Download it from GitHub and double-click start.cmd to begin."
+  },
+  "zh": {
+    "lead": "泳池里的鸭子告诉你Codex和Claude还剩多少",
+    "text": "可以一直显示在最前面的Windows小窗口。余量减少时鸭子会往左漂，降到20%以下就开始哭。Claude最多可以分开显示3个账号。\n\n需要Windows 11和Python 3.10以上。从GitHub下载后双击 start.cmd 即可开始。"
+  },
   "duck": {
     "body": "#ffcb3e",
     "bill": "#ff9753",

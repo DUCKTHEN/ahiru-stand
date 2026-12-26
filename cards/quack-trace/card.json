@@ -15,6 +15,14 @@
     "インストールなし",
     "日本語OK"
   ],
+  "en": {
+    "lead": "Trace photos or grid paper to draw garment pattern pieces",
+    "text": "Lay an image underneath, place points, connect them with lines and bend them into curves to make pattern shapes. Exports SVG, DXF, PDF, and Python for CLO 3D and Blender. Export is still experimental.\n\nPress the prank duck next to the title and it quacks and wipes your whole drawing. Save to JSON often."
+  },
+  "zh": {
+    "lead": "描照片或方格纸，画出服装纸样的制图工具",
+    "text": "把图片垫在下面，放点、连线、弯成曲线，做出纸样形状。可以导出SVG、DXF、PDF，以及用于CLO 3D和Blender的Python。导出功能还在试验中。\n\n点标题旁的捣蛋鸭，它会叫一声并清空所有图形。请经常保存JSON。"
+  },
   "duck": {
     "body": "#f59cc0",
     "bill": "#ff9753",

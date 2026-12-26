@@ -1,5 +1,11 @@
 # あひるスタンド（DHGS非公式）
 
+[English](https://duckthen.github.io/ahiru-stand/?lang=en) / [中文](https://duckthen.github.io/ahiru-stand/?lang=zh)
+
+> **English**: An unofficial portal for tools made by students and teachers at our grad school. Open the site, choose English, and use "Add your work" to make a duck card and submit it on GitHub. You can write in Japanese, English or Chinese.
+>
+> **中文**：展示研究生院学生和老师作品的非官方网站。打开网站选择“中文”，点“发布我的作品”，做好鸭子卡片后在GitHub上提交。用日语、英语或中文写都可以。
+
 院生や先生がつくったツールを、いまの気分でさがせるスタンドです。1つの作品が1羽のアヒルになります。
 Gitを使って自分のアヒルを足したり、好きなだけ改造したりできます。
 
@@ -35,6 +41,15 @@ cards/
 
 ほかの人のフォルダは変更しないでください。
 
+### ほかの言葉の訳をつける
+
+説明は、日本語、英語、中国語のどれで書いても大丈夫です。訳があれば、`card.json` に足せます。見る人が選んだ言葉の訳がないときは、元の文が出ます。「説明をAIに書いてもらう」を使うと、訳も一緒に入ります。
+
+```json
+"en": { "lead": "A tiny weather window", "text": "Type a place name..." },
+"zh": { "lead": "小小的天气窗口", "text": "输入地名……" }
+```
+
 ### あとから着がえさせる
 
 1. サイトで自分のアヒルを押して、「このアヒルを着がえさせる」を押します
@@ -51,7 +66,7 @@ cards/
 | `body` `bill` `patternColor` `hatColor` | `#ffcb3e` のような色 |
 | `eyes` | `normal` `happy` `joy` `wink` `sleepy` `proud` `worried` `surprised` `dizzy` `cry` |
 | `pattern` | `none` `dots` `star` `heart` `sprinkle` `stripe` `gingham` `gradient` |
-| `hat` | `none` `crown` `ribbon` `flower` `leaf` `cap` `chick` `headphones` `glasses` |
+| `hat` | `none` `crown` `ribbon` `flower` `leaf` `cap` `chick` `headphones` `glasses` `cat` `calico` `blackcat` |
 | `season` | `none`（着がえない） `auto`（季節の服が出たら自動で着がえる） `sheep`（12/20〜1/31） |
 
 `moods` と `time` は「気分に合うツールをさがす」の結果に使われます。選べることばは「自分の作品をのせる」の画面と同じです。
@@ -128,6 +143,10 @@ python tools/build.py --check
 - 自分のGitHubは2段階認証にします。取りこめる人は、信頼できる人だけにします
 - リポジトリの場所を変えたときは `site.json` の `repo` と `home`（公開されたサイトのURL）、`index.html` の上のほうにある `duckthen.github.io` を直します
 
+### 画面の言葉を直す
+
+訳は `lang/en.json` と `lang/zh.json` にあります。左が画面の日本語、右が訳です。`{}` には数や名前が入るので、消さないでください。画面の日本語を変えたときは、左の見出しも同じ文に直します。訳がない文は、日本語のまま出ます。
+
 ### 季節の服を足す
 
 着せ替えの一覧は `duck/wardrobe.json` です。絵を3枚入れて1行足すと、選ぶ画面にもチェックにも出てきます。プログラムは変えません。
@@ -146,6 +165,7 @@ python tools/build.py --check
 | `off` | `true` にすると、選ぶ画面に出なくなり、「おまかせ」でも着ません。もう選んでいるアヒルはそのままです |
 
 絵は `duck/tint-名前.webp`（色をぬる形）、`duck/hat-名前.webp`（影や飾り）、`duck/edge-hat-名前.webp`（白いふち）の3枚です。大きさはほかの服と同じにします。
+名前の訳は `lang/en.json` と `lang/zh.json` に足します。
 服をやめるときは行を消さずに `off` を使ってください。消すと、その服を選んでいるカードがチェックに落ちます。
 
 院生や先生が使う非公式のページです。大学が運営する公式サイトではありません。

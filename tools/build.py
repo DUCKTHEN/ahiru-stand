@@ -63,6 +63,10 @@ def check(folder):
         v = card.get(k, '')
         if not isinstance(v, str) or len(v) > n:
             bad.append(f'"{k}" は {n} 文字までの文章にしてください')
+    for g in ('ja', 'en', 'zh'):  # ほかの言葉に訳した文。なくてもよい
+        t = card.get(g, {})
+        if not isinstance(t, dict) or not set(t) <= {'lead', 'text'} or any(not isinstance(v, str) or len(v) > TEXT[k] for k, v in t.items()):
+            bad.append(f'"{g}" は {{ "lead": "60文字まで", "text": "2000文字まで" }} の形にしてください')
     for k in ('url', 'open'):
         if card.get(k) and not re.fullmatch(r'https://[^\s"<>\\@]+', str(card[k])):
             bad.append(f'"{k}" は https:// で始まるリンクにしてください')

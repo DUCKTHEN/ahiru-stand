@@ -13,6 +13,14 @@
     "Windowsで動く",
     "改造OK"
   ],
+  "en": {
+    "lead": "Compare avatar bodies with silhouettes and cross-sections",
+    "text": "Load OBJ avatars and study their body shape through silhouettes and cross-sections. Place two side by side or overlap them to see how the shoulders, bust and waist differ.\n\nRuns on Python 3.10 or later. A browser-only version is in development."
+  },
+  "zh": {
+    "lead": "用剪影和截面比较3D角色体型的工具",
+    "text": "读取OBJ角色，用剪影和截面图观察体型。可以把两个角色并排或重叠，查看肩、胸、腰等位置的差别。\n\n需要Python 3.10以上。只用浏览器就能运行的版本正在开发。"
+  },
   "duck": {
     "body": "#b79af0",
     "bill": "#ffa666",

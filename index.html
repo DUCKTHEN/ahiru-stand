@@ -16,7 +16,7 @@
   <canvas id="room" aria-hidden="true"></canvas>
   <div class="in top">
     <div class="brand"><p><b>DHGS非公式</b>院のみんなのツール見れるよポータル</p><h1>あひるスタンド</h1></div>
-    <nav><a href="#pool">みんなのアヒル</a><a href="#make">自分の作品をのせる</a></nav>
+    <nav><div class="lang" id="lang" role="group" aria-label="Language"></div><a href="#pool">みんなのアヒル</a><a href="#make">自分の作品をのせる</a></nav>
   </div>
   <div class="in counter">
     <form id="order">
@@ -75,6 +75,7 @@
           </details>
           <div class="two"><label>なまえ<input id="mTitle" maxlength="40"></label><label>つくった人<input id="mBy" maxlength="40"></label></div>
           <label>ひとこと<input id="mLead" maxlength="60" placeholder="何ができるか、どこが面白いか"></label>
+          <p class="s">日本語、英語、中国語のどれで書いても大丈夫です</p>
           <label>くわしい説明<textarea id="mText" rows="3" maxlength="2000"></textarea></label>
           <label>すぐ試せるページ（あれば）<input id="mOpen" type="url" placeholder="https://"></label>
           <fieldset><legend>体の色</legend><div class="chips dotsrow" id="mBody"></div></fieldset>

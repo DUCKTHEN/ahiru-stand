@@ -7,5 +7,8 @@
   { "id": "chick", "name": "ひなアヒル", "color": "#ffcc3d" },
   { "id": "headphones", "name": "ヘッドホン", "color": "#ff9cc2", "behind": true },
   { "id": "glasses", "name": "めがね", "color": "#55406a" },
+  { "id": "cat", "name": "白ねこの耳", "color": "#fffaf5" },
+  { "id": "calico", "name": "三毛ねこの耳", "color": "#ffb46c" },
+  { "id": "blackcat", "name": "黒ねこの耳", "color": "#4f4562" },
   { "id": "sheep", "name": "ひつじ", "from": "12-20", "to": "01-31", "wool": true, "behind": true }
 ]
