@@ -1,0 +1,34 @@
+{
+  "title": "初夢アヒル杯 2027",
+  "by": "DUCKTHEN",
+  "lead": "応援するアヒルを選ぶとレースが始まる年賀状",
+  "text": "もち、ひつじ、ふじ、なす、たかの5羽が銭湯のコースを走ります。仕立て屋のトワルが実況します。おみくじの結果は着順で決まります。\n\nレースの前にはパドックで5羽の様子を見られます。音が出ます。英語版もあります。",
+  "url": "https://github.com/DUCKTHEN/nenga2027",
+  "open": "https://duckthen.github.io/nenga2027/",
+  "moods": [
+    "ながめていたい",
+    "笑いたい"
+  ],
+  "time": "さくっと",
+  "tags": [
+    "ブラウザで動く",
+    "インストールなし",
+    "日本語OK"
+  ],
+  "en": {
+    "lead": "A New Year's card where you pick a duck and watch it race",
+    "text": "Five lucky ducks race through a dreamlike bathhouse while Toile the tailor calls the action. Where your duck finishes is your fortune for the year.\n\nYou can also visit the ducks in the paddock before the race. With sound. English version: https://duckthen.github.io/nenga2027-en/"
+  },
+  "zh": {
+    "lead": "选一只鸭子为它加油，比赛就开始的贺年卡",
+    "text": "年糕、绵羊、富士山、茄子和老鹰五只鸭子在澡堂赛道上比赛，由裁缝Toile现场解说。鸭子的名次就是你的新年运势。\n\n比赛前可以在围场看看五只鸭子的样子。有声音，语音为日语，另有英语版。"
+  },
+  "duck": {
+    "body": "#fbf6ee",
+    "bill": "#ff9753",
+    "eyes": "happy",
+    "pattern": "none",
+    "hat": "none",
+    "season": "mochi"
+  }
+}

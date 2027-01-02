@@ -10,5 +10,9 @@
   { "id": "cat", "name": "白ねこの耳", "color": "#fffaf5" },
   { "id": "calico", "name": "三毛ねこの耳", "color": "#ffb46c" },
   { "id": "blackcat", "name": "黒ねこの耳", "color": "#4f4562" },
-  { "id": "sheep", "name": "ひつじ", "from": "12-20", "to": "01-31", "wool": true, "behind": true }
+  { "id": "sheep", "name": "ひつじ", "from": "12-20", "to": "01-31", "wool": true, "behind": true },
+  { "id": "mochi", "name": "もち", "from": "12-20", "to": "01-31", "suit": "#fdeee2", "behind": true },
+  { "id": "fuji", "name": "ふじ", "from": "12-20", "to": "01-31", "suit": "#a9bdf0", "behind": true },
+  { "id": "nasu", "name": "なす", "from": "12-20", "to": "01-31", "suit": "#8a5fc4", "behind": true },
+  { "id": "taka", "name": "たか", "from": "12-20", "to": "01-31", "suit": "#f7dfc0", "behind": true }
 ]

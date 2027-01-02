@@ -62,12 +62,12 @@ export function duck(card, { base = '', name = true, date, wear: put } = {}) {
   const pick = (v, set, def) => Object.hasOwn(set, v || '') ? v : def;
   const body = hex(d.body, '#ffcb3e'), eyes = pick(d.eyes, EYES, 'normal'), pat = pick(d.pattern, PATTERNS, 'none'), hat = cloth(put) || put === 'none' ? put : dressed(d, date), item = cloth(hat) || {}; // wear を渡すと、日付に関係なくそれを着る
   // wool は、体の色をほんのり混ぜた白い毛。名前は毛の上に来るので、文字の色も毛に合わせる
-  const wool = item.wool && hex(item.from ? '' : d.hatColor, mix(body, '#fffaf4', lum(body) < .2 ? .92 : .82)), under = wool || body;
-  const vars = { body, bill: hex(d.bill, '#ff9753'), pattern: hex(d.patternColor, lum(body) > .8 ? '#f7a8c4' : '#ffffff'), ink: inkOn(under), glow: glowOn(under), lid: contrast(body, DARK) > 2.5 ? DARK : LIGHT, hat: wool || hex(item.from ? '' : d.hatColor, item.color || '#ffffff') };
+  const wool = item.wool && hex(item.from ? '' : d.hatColor, mix(body, '#fffaf4', lum(body) < .2 ? .92 : .82)), under = wool || item.suit || body; // suit は体ごと着る服。顔の穴から、もとの体の色が見える
+  const vars = { body, bill: hex(d.bill, '#ff9753'), pattern: hex(d.patternColor, lum(body) > .8 ? '#f7a8c4' : '#ffffff'), ink: inkOn(under), glow: glowOn(under), lid: contrast(body, DARK) > 2.5 ? DARK : LIGHT, hat: wool || item.suit && body || hex(item.from ? '' : d.hatColor, item.color || '#ffffff') };
   const layer = (c, n) => `<i class="${c}" style="${m(n)}"></i>`, paint = n => `<img alt="" src="${at(`duck/${n}.webp`)}">`, on = hat !== 'none';
   const wear = on ? `<span class="hat">${layer('tint', 'tint-' + hat)}${paint('hat-' + hat)}</span>` : '', behind = item.behind; // 奥の耳当てや毛は顔の後ろにかくれる
-  root.innerHTML = `<style>${CSS}</style><span class="halo outline">${layer('', 'outline')}${layer('', 'edge-' + eyes)}${on ? layer('', 'edge-hat-' + hat) : ''}</span>
-<i class="body"></i>${pat === 'none' ? '' : layer('pattern', 'pat-' + pat)}<i class="shade"></i><i class="light"></i>
+  root.innerHTML = `<style>${CSS}</style><span class="halo outline">${item.suit ? '' : layer('', 'outline')}${layer('', 'edge-' + eyes)}${on ? layer('', 'edge-hat-' + hat) : ''}</span>
+${item.suit ? '' : `<i class="body"></i>${pat === 'none' ? '' : layer('pattern', 'pat-' + pat)}<i class="shade"></i><i class="light"></i>`}
 ${behind ? wear : ''}<span class="face">${layer('bill', 'bill-' + eyes)}<span class="eyes">${paint('face-' + eyes)}${LIDS.includes(eyes) ? layer('lids', 'lid-' + eyes) : ''}</span></span>${behind ? '' : wear}`;
   root.querySelector('style').textContent += `:host{${Object.entries(vars).map(([k, v]) => `--${k}:${v}`).join(';')}}`;
   if (name) {
